@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to Moko. Versions follow [Semantic Versioning](https://semver.org).
+
+## [0.1.0] - 2026-10-19
+
+The first release of Moko: a little cloud at the top of your screen that keeps
+an eye on your AI coding agents. Windows 10/11; Linux builds from source.
+
+### Your agents
+- Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, Antigravity, OpenCode,
+  Amp, Hermes, Muse Code and Claude Code sessions from the Claude desktop app,
+  live in the island: what each session reads, edits and runs.
+- **Allow / Deny** permission requests and answer Claude Code's questions from
+  the island. If Moko isn't running, your agent simply asks in its own terminal.
+- Live diffs of every file Claude edits.
+
+### Moko's brain
+- Chat with Claude, OpenAI, Google AI, OpenRouter or a local model.
+- **« OK Moko »** voice commands, dictation clean-up and call summaries with
+  Claude or **a model on your own computer** (Ollama, LM Studio): with a local
+  model nothing leaves your PC. Moko lets a local model think before it acts,
+  which makes small models reliable with its tools.
+
+### Your day
+- **Flow dictation**: hold Right Ctrl anywhere, speak, let go. Offline, with
+  Parakeet.
+- **Notetaker**: record a call, get the transcript, a summary and the to-dos.
+- **Finance**: a pill for your own spending, this month against your budget,
+  with a quick form and « OK Moko » ("I spent 12 euros on lunch"). Your data
+  stays in two plain files in a folder you choose.
+- Integrations: GitHub, Vercel, Stripe, n8n, Resend, Notion, Cal.com, Spotify.
+
+### Wallpapers and lock screen
+- Skies drawn by Moko (clear, cloudy, golden, sunset, night, space, storm), lit
+  by the real sun where you are, the weather following Moko's mood.
+- Live on the desktop, behind your icons; pauses when a window, a game or
+  battery saver would make it wasted work. A still picture on the lock screen.
+- Optional free photos from NASA and Wikimedia Commons, credited.
+- Off until you turn it on, with one click to restore your own wallpaper.
+
+### Also
+- A demo mode, to see everything without an agent running.
+- 10 interface languages, global shortcuts, a weekly recap, Moko on your desktop.
+- Original name, character, icon and 29 sounds, all made in code.
+
+### Credits
+Moko is a fork of [Coucou](https://github.com/Louis-CFM/coucou) by Louis
+Raillé (MIT). Thank you.
+
+[0.1.0]: https://github.com/Akgithub2028/moko/releases/tag/v0.1.0
