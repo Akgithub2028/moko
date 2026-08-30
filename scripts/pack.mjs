@@ -36,8 +36,16 @@ const PACKAGES = {
       suffix: ".AppImage",
       names: [`Moko-Linux-${version}-${arch}.AppImage`, `Moko-Linux-${arch}.AppImage`],
     },
-    { dir: "deb", suffix: ".deb", names: [`Moko-Linux-${version}-${debArch}.deb`] },
-    { dir: "rpm", suffix: ".rpm", names: [`Moko-Linux-${version}-${arch}.rpm`] },
+    {
+      dir: "deb",
+      suffix: ".deb",
+      names: [`Moko-Linux-${version}-${debArch}.deb`, `Moko-Linux-${debArch}.deb`],
+    },
+    {
+      dir: "rpm",
+      suffix: ".rpm",
+      names: [`Moko-Linux-${version}-${arch}.rpm`, `Moko-Linux-${arch}.rpm`],
+    },
   ],
 };
 
