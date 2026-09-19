@@ -1,0 +1,7 @@
+{
+  "uuid": "moko@Akgithub2028.github.io",
+  "name": "Moko",
+  "description": "Lets Moko open and dismiss the notifications it shows, as GNOME's own list does: Open goes to the very chat or page.",
+  "shell-version": ["45", "46", "47", "48"],
+  "url": "https://github.com/Akgithub2028/moko"
+}
