@@ -4,6 +4,12 @@ All notable changes to Moko. Versions follow [Semantic Versioning](https://semve
 
 ## [Unreleased]
 
+### Added
+- GNOME: **Hide GNOME's top bar** (Settings → General), so the island has the
+  top of the screen; the bar still shows in the Activities overview. Done by
+  Moko's GNOME Shell extension: no other extension needed. The extension is
+  updated, so install it again from Integrations → Notifications.
+
 ### Fixed
 - Linux on GNOME: with Desktop apps on, quitting Moko gives GNOME its
   notification banners back (Moko turns them off again when it starts), so
