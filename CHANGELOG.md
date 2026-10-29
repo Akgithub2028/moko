@@ -2,7 +2,7 @@
 
 All notable changes to Moko. Versions follow [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [0.4.0] - 2026-11-07
 
 ### Added
 - **Games** (Moko window → Games), five of them for a break between two
@@ -409,6 +409,7 @@ an eye on your AI coding agents. Windows 10/11; Linux builds from source.
 Moko is a fork of [Coucou](https://github.com/Louis-CFM/coucou) by Louis
 Raillé (MIT). Thank you.
 
+[0.4.0]: https://github.com/Akgithub2028/moko/releases/tag/v0.4.0
 [0.3.2]: https://github.com/Akgithub2028/moko/releases/tag/v0.3.2
 [0.3.1]: https://github.com/Akgithub2028/moko/releases/tag/v0.3.1
 [0.3.0]: https://github.com/Akgithub2028/moko/releases/tag/v0.3.0
