@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Moko
+Comment=A little cloud that watches your AI coding agents
+Exec=moko
+Icon=moko
+Terminal=false
+Categories=Development;
+StartupWMClass=moko
+NoDisplay=true

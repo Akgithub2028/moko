@@ -2,7 +2,7 @@
   "uuid": "moko@Akgithub2028.github.io",
   "name": "Moko",
   "description": "Lets Moko open and dismiss the notifications it shows as GNOME's own list does, show its picture on the lock screen, hide the top bar, open GNOME's screenshot tool, and tell Moko's dock the apps and windows open and when the pointer reaches the bottom of a screen.",
-  "shell-version": ["45", "46", "47", "48"],
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
   "session-modes": ["user", "unlock-dialog"],
   "url": "https://github.com/Akgithub2028/moko"
 }
