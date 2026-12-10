@@ -364,7 +364,7 @@ mod tests {
 mod with_a_terminal {
     #[test]
     #[ignore]
-    fn the_relay_runs_in_a_terminal_and_starts_nothing_without_a_token_of_ciels() {
+    fn the_relay_runs_in_a_terminal_and_starts_nothing_without_a_token_of_mokos() {
         let relay = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target/release").join(crate::platform::HOOK_EXE);
         assert!(relay.is_file(), "build the relay first: cargo build --release -p moko-hook");
         // A token Moko never made: the relay asks no one, says nothing is there to start, and the tab closes.

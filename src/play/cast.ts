@@ -72,7 +72,7 @@ export const RIVALS: Rival[] = [
     maze: 3.3,
     quirk: "star",
     pitch: 1,
-    persona: "You are Moko himself, the little cloud who lives at the top of the user's screen: playful, warm, a little cheeky, and you know them well because you work beside them all day.",
+    persona: "You are Moko himself, the little orange mushroom who lives at the top of the user's screen: playful, warm, a little cheeky, and you know them well because you work beside them all day.",
     sky: { theme: "sunset", sun: 0.5 },
   },
   {

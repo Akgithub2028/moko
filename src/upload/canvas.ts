@@ -5,6 +5,7 @@
 // the file being sucked in. The island's own Moko is hidden for the duration,
 // exactly as on macOS, because this canvas draws its own.
 
+import { paintMoko } from "../moko/canvas";
 import { State } from "../core/state";
 import { SCRIPT_FONTS } from "../core/fonts";
 import { N_, isRtl, t } from "../i18n/i18n";
@@ -381,6 +382,10 @@ export class UploadCanvas {
     ctx.translate(f.x, f.y + f.hop);
     ctx.rotate(f.tilt);
     ctx.scale(f.sx, f.sy);
+    if (paintMoko(ctx, f.morph > 0.4 ? "waiting-for-input" : "working", f.d * 1.26)) {
+      ctx.restore();
+      return;
+    }
 
     const { rx, ry } = bodyPath(ctx, f.morph, R);
 

@@ -375,10 +375,10 @@ pub struct WallpaperPrefs {
     pub lat: Option<f64>,
     pub lon: Option<f64>,
     /// Moko's width as a fraction of the screen height.
-    pub moko_size: f64,
+    pub ciel_size: f64,
     /// Moko's centre, as fractions of the width and height.
-    pub moko_x: f64,
-    pub moko_y: f64,
+    pub ciel_x: f64,
+    pub ciel_y: f64,
     /// Still pictures are redrawn at least this often.
     pub refresh_minutes: u32,
     /// Mood → theme or "auto"; a missing mood is "auto".
@@ -399,9 +399,9 @@ impl Default for WallpaperPrefs {
             pause_on_battery: true,
             lat: None,
             lon: None,
-            moko_size: 0.2,
-            moko_x: 0.5,
-            moko_y: 0.66,
+            ciel_size: 0.2,
+            ciel_x: 0.5,
+            ciel_y: 0.66,
             refresh_minutes: 15,
             moods: Map::new(),
             sources: Map::new(),
@@ -427,9 +427,9 @@ impl<'de> Deserialize<'de> for WallpaperPrefs {
         take(&mut fields, "pauseOnBattery", &mut prefs.pause_on_battery);
         take(&mut fields, "lat", &mut prefs.lat);
         take(&mut fields, "lon", &mut prefs.lon);
-        take(&mut fields, "mokoSize", &mut prefs.moko_size);
-        take(&mut fields, "mokoX", &mut prefs.moko_x);
-        take(&mut fields, "mokoY", &mut prefs.moko_y);
+        take(&mut fields, "cielSize", &mut prefs.ciel_size);
+        take(&mut fields, "cielX", &mut prefs.ciel_x);
+        take(&mut fields, "cielY", &mut prefs.ciel_y);
         take(&mut fields, "refreshMinutes", &mut prefs.refresh_minutes);
         take(&mut fields, "moods", &mut prefs.moods);
         take(&mut fields, "sources", &mut prefs.sources);
@@ -822,7 +822,7 @@ mod tests {
   "alertsLan": true,
   "wallpaper": {
     "desktop": true, "lockScreen": true, "live": false, "pauseOnBattery": false,
-    "lat": 48.85, "lon": 2.35, "mokoSize": 0.3, "mokoX": 0.25, "mokoY": 0.5,
+    "lat": 48.85, "lon": 2.35, "cielSize": 0.3, "cielX": 0.25, "cielY": 0.5,
     "refreshMinutes": 30, "moods": { "error": "storm", "idle": "auto" },
     "sources": { "space": "photos" }, "aKeyFromALaterVersion": [1, 2]
   },
@@ -1125,7 +1125,7 @@ mod tests {
             serde_json::to_value(WallpaperPrefs::default()).unwrap(),
             json!({
                 "desktop": false, "lockScreen": false, "live": true, "pauseOnBattery": true,
-                "lat": null, "lon": null, "mokoSize": 0.2, "mokoX": 0.5, "mokoY": 0.66,
+                "lat": null, "lon": null, "cielSize": 0.2, "cielX": 0.5, "cielY": 0.66,
                 "refreshMinutes": 15, "moods": {}, "sources": {}
             })
         );
@@ -1162,12 +1162,12 @@ mod tests {
     fn a_bad_wallpaper_value_costs_only_itself() {
         let loaded = parse(&custom_with(
             "wallpaper",
-            Some(json!({ "desktop": true, "mokoSize": "big", "lat": "north", "moods": [1], "refreshMinutes": -5 })),
+            Some(json!({ "desktop": true, "cielSize": "big", "lat": "north", "moods": [1], "refreshMinutes": -5 })),
         ))
         .unwrap();
         let w = loaded.wallpaper;
         assert!(w.desktop);
-        assert_eq!((w.moko_size, w.lat, w.refresh_minutes), (0.2, None, 15));
+        assert_eq!((w.ciel_size, w.lat, w.refresh_minutes), (0.2, None, 15));
         assert!(w.moods.is_empty() && w.extra.is_empty());
         // Not an object at all: the defaults, and nothing else is lost.
         let loaded = parse(&custom_with("wallpaper", Some(json!("on")))).unwrap();

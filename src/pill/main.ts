@@ -49,7 +49,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = ""):
 
 // ── Moko ─────────────────────────────────────────────────────────────────────
 
-const cloud = new BotEngine();
+const cloud = new BotEngine(true);
 cloud.isMini = true;
 cloud.bodyColor = hexToRGB("#F5F6F8");
 cloud.setState("idle", true);

@@ -78,7 +78,7 @@ export function poseMoko(e: BotEngine, mood: BotStateName, t: number, still: boo
 
 /** Draws Moko into the scene. Keeps one engine and one sprite between frames. */
 export class MokoPainter {
-  private engine = new BotEngine();
+  private engine = new BotEngine(true);
   private sprite: AnyCanvas | null = null;
   /** The colour of a photo behind him, for his shade side (photos only). */
   photoAmbient: RGB | null = null;

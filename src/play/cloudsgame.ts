@@ -62,7 +62,7 @@ export function cloudsGame(): { el: HTMLElement; leave(): void } {
 
   const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
   const sky = new SkyRenderer();
-  const moko = new BotEngine();
+  const moko = new BotEngine(true);
   let puzzle: Puzzle | null = null;
   let clouds: Cloud[] = [];
   /** Where each cloud is drawn, gliding to where it is. */

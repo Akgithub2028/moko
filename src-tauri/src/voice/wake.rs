@@ -27,31 +27,6 @@ fn is_ok(word: &str) -> bool {
     matches!(word, "ok" | "okay" | "oke" | "okey" | "hey")
 }
 
-/// How Parakeet may write "Moko" (said the French way, "see-ell"), in one word.
-fn is_moko(word: &str) -> bool {
-    matches!(
-        word,
-        "moko" | "ciels" | "cielle" | "ciell" | "siel" | "sielle" | "siell" | "seel" | "seal" | "ceil" | "cial"
-    )
-}
-
-/// …or in two ("see el", "sea elle"…). Said as one syllable, "syel", it
-/// comes out as "see yeah", "C yeah" or "see ya".
-fn is_moko_pair(a: &str, b: &str) -> bool {
-    matches!(
-        (a, b),
-        ("see" | "sea", "el" | "elle" | "yeah" | "ya")
-            | ("si", "elle" | "yeah")
-            | ("c", "el" | "yeah" | "ya")
-    )
-}
-
-/// …and as "see you", which is also how a conversation ends: only when it
-/// opens what was said, never in the middle of a sentence.
-fn is_moko_pair_at_start(a: &str, b: &str) -> bool {
-    (a, b) == ("see", "you")
-}
-
 /// The words as `normalize` sees them, each with where it ends in `text`:
 /// "Yeah.Is" is two of them, as "O.K." is.
 fn tokens(text: &str) -> Vec<(String, usize)> {
@@ -120,22 +95,12 @@ pub fn after_wake(text: &str, name: &str) -> Option<String> {
             None
         };
         if let Some(j) = ok_end {
-            if let Some(w) = word(j) {
-                if is_moko(w) {
-                    return Some(after(words[j].1));
-                }
-                if let Some(next) = word(j + 1) {
-                    if is_moko_pair(w, next) || (i == 0 && is_moko_pair_at_start(w, next)) {
-                        return Some(after(words[j + 1].1));
-                    }
-                }
+            if word(j) == Some("moko") {
+                return Some(after(words[j].1));
             }
         }
-        // "okciel" in one piece.
-        if let Some(rest) = words[i].0.strip_prefix("okay").or_else(|| words[i].0.strip_prefix("ok")) {
-            if is_moko(rest) {
-                return Some(after(words[i].1));
-            }
+        if matches!(word(i), Some("okmoko" | "okaymoko")) {
+            return Some(after(words[i].1));
         }
     }
     None
@@ -259,29 +224,21 @@ mod tests {
     fn the_wake_phrase_however_parakeet_writes_it() {
         assert_eq!(after_wake("OK Moko, play some music.", "").as_deref(), Some("play some music."));
         assert_eq!(after_wake("Okay, moko! Quelle heure est-il ?", "").as_deref(), Some("Quelle heure est-il ?"));
-        assert_eq!(after_wake("O.K. Seal what's the weather", "").as_deref(), Some("what's the weather"));
-        assert_eq!(after_wake("ok see el ajoute Stripe", "").as_deref(), Some("ajoute Stripe"));
-        assert_eq!(after_wake("Okay, Sielle, play some music", "").as_deref(), Some("play some music"));
-        assert_eq!(after_wake("okciel quelle heure", "").as_deref(), Some("quelle heure"));
+        assert_eq!(after_wake("O.K. Moko what's the weather", "").as_deref(), Some("what's the weather"));
+        assert_eq!(after_wake("okmoko quelle heure", "").as_deref(), Some("quelle heure"));
         assert_eq!(after_wake("OK Moko.", "").as_deref(), Some(""));
         assert_eq!(after_wake("Hey moko, ça va ?", "").as_deref(), Some("ça va ?"));
-        assert_eq!(after_wake("on a vu le moko bleu", ""), None);
+        assert_eq!(after_wake("on a vu le ciel bleu", ""), None);
         assert_eq!(after_wake("ok si el código falla", ""), None);
         assert_eq!(after_wake("ok let's go", ""), None);
         assert_eq!(normalize("Ça VA, Élodie ?"), "ca va elodie");
     }
 
     #[test]
-    fn moko_said_in_one_syllable() {
-        // What Parakeet wrote for « OK Moko, what time is it? » said "syel".
-        assert_eq!(after_wake("Okay, see you, what time is it?", "").as_deref(), Some("what time is it?"));
-        assert_eq!(after_wake("Okay, C Yeah.Is it", "").as_deref(), Some("Is it"));
-        assert_eq!(after_wake("OK see yeah, play some music", "").as_deref(), Some("play some music"));
-        assert_eq!(after_wake("Okay. See ya.", "").as_deref(), Some(""));
-        // "See you" ends conversations: only at the very start.
-        assert_eq!(after_wake("Thanks, okay, see you tomorrow", ""), None);
-        assert_eq!(after_wake("see you", ""), None);
-        assert_eq!(after_wake("okay you see", ""), None);
+    fn greetings_without_the_wake_name_do_not_start_listening() {
+        for text in ["Okay, see you tomorrow", "Okay, seal the package"] {
+            assert_eq!(after_wake(text, ""), None);
+        }
     }
 
     #[test]

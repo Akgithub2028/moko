@@ -4,7 +4,7 @@
 // steps side by side light the outline between them; all of them, and he
 // opens his eyes.
 
-import { outlineAt } from "../cloud/shape";
+import { mokoMark as mark } from "../moko/art";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -22,47 +22,13 @@ function node(name: string, attrs: Record<string, string | number>): SVGElement 
   return el;
 }
 
-/** The point of his outline at `deg` degrees (0 = right, 90 = down), radius `r` around (cx, cy). */
-function at(deg: number, r: number, cx: number, cy: number): [number, number] {
-  const a = (deg * Math.PI) / 180;
-  const d = outlineAt(a) * r;
-  return [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
+/** The outline from the supplied tray SVG, in its original 128px view box. */
+const OUTLINE = "M34 66 Q34 100 64 100 Q94 100 94 66 Q119 73 117 55 Q108 16 64 12 Q20 16 11 55 Q9 73 34 66 Z";
+const STARS = [[18, 39], [40, 20], [64, 12], [92, 24], [113, 44], [90, 84], [40, 86]] as const;
+
+export function mokoMark(size = 26, cls = "moko-mark"): HTMLImageElement {
+  return mark(size, cls);
 }
-
-const f = (n: number) => n.toFixed(1);
-
-/** His whole outline as a closed path. */
-export function mokoPath(r: number, cx: number, cy: number, steps = 144): string {
-  let d = "";
-  for (let i = 0; i < steps; i++) {
-    const [x, y] = at((i / steps) * 360, r, cx, cy);
-    d += `${i ? "L" : "M"}${f(x)} ${f(y)}`;
-  }
-  return `${d}Z`;
-}
-
-/** His outline from `from` to `to` degrees, clockwise. */
-function arc(from: number, to: number, r: number, cx: number, cy: number): string {
-  const end = to < from ? to + 360 : to;
-  let d = "";
-  for (let deg = from; deg <= end; deg += 1.5) {
-    const [x, y] = at(deg, r, cx, cy);
-    d += `${d ? "L" : "M"}${f(x)} ${f(y)}`;
-  }
-  return d;
-}
-
-/** Moko as a flat glyph in the text colour (`currentColor`), `w` wide. */
-export function mokoMark(w = 26, cls = "moko-mark"): SVGSVGElement {
-  const h = Math.round(w * 0.8);
-  const el = svg(w, h, cls);
-  // R so that his 2.14 R width fills the box, his middle a hair below centre.
-  el.append(node("path", { d: mokoPath(w / 2.2, w / 2, h / 2 + w * 0.02), fill: "currentColor" }));
-  return el;
-}
-
-/** Where the steps' stars sit on his outline: up his left side, over the crown, down and along the base. */
-const STAR_ANGLES = [200, 245, 290, 335, 25, 100, 155];
 
 export interface Sky {
   /** One per step, in order. */
@@ -75,49 +41,23 @@ export interface Sky {
 /** The setup's constellation, `w` × `h`, white on the night (it always sits on black). */
 export function constellation(w: number, h: number, sky: Sky): SVGSVGElement {
   const el = svg(w, h, sky.big ? "constellation" : "constellation mini");
-  const r = Math.min(w / 2.3, h / 1.85);
-  const cx = w / 2;
-  const cy = h / 2 + r * 0.04;
-  const n = STAR_ANGLES.length;
-  const all = sky.done.length >= n && sky.done.slice(0, n).every(Boolean);
-
-  el.append(node("path", {
-    d: mokoPath(r, cx, cy),
-    fill: "none",
-    stroke: sky.big ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.22)",
-    "stroke-width": sky.big ? 1.2 : 1,
-    "stroke-dasharray": sky.big ? "0.5 5" : "0.5 2.5",
-    "stroke-linecap": "round",
+  const edge = Math.min(w, h);
+  const scale = edge / 128;
+  const drawing = node("g", { transform: `translate(${(w - edge) / 2},${(h - edge) / 2}) scale(${scale})` });
+  const all = STARS.every((_, i) => sky.done[i]);
+  drawing.append(node("path", {
+    d: OUTLINE, fill: "none", stroke: all ? "#ffd3b7" : "#ffffff5c",
+    "stroke-width": 1.2, "stroke-linecap": "round",
+    ...(all ? {} : { "stroke-dasharray": "0.4 3" }),
   }));
-  for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n;
-    // The way back to the first star closes him only once every step is done.
-    const lit = j === 0 ? all : sky.done[i] && sky.done[j];
-    if (!lit) continue;
-    el.append(node("path", {
-      d: arc(STAR_ANGLES[i], STAR_ANGLES[j], r, cx, cy),
-      fill: "none",
-      stroke: "rgba(255,255,255,0.78)",
-      "stroke-width": sky.big ? 1.6 : 1.1,
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-    }));
-  }
-  STAR_ANGLES.forEach((deg, i) => {
-    const [x, y] = at(deg, r, cx, cy);
-    const done = sky.done[i];
-    const now = i === sky.current;
-    if (now && sky.big) {
-      el.append(node("circle", { cx: f(x), cy: f(y), r: 11, fill: "none", stroke: "rgba(255,255,255,0.45)", "stroke-width": 1 }));
-    }
-    const size = sky.big ? (now ? 5.5 : done ? 4 : 2.5) : now ? 3 : done ? 2.3 : 1.5;
-    el.append(node("circle", { cx: f(x), cy: f(y), r: size, fill: done || now ? "#fff" : "rgba(255,255,255,0.38)" }));
+  STARS.forEach(([cx, cy], i) => {
+    const lit = sky.done[i] || sky.current === i;
+    drawing.append(node("circle", { cx, cy, r: lit ? 2.4 : 1.4, fill: lit ? "#ffae7b" : "#ffffff66" }));
   });
   if (all && sky.big) {
-    for (const side of [-1, 1]) {
-      el.append(node("ellipse", { cx: f(cx + side * 0.22 * r), cy: f(cy + 0.02 * r), rx: 5, ry: 6.5, fill: "#fff" }));
-    }
+    for (const cx of [52, 76]) drawing.append(node("circle", { cx, cy: 77, r: 2.8, fill: "#ffe1cc" }));
   }
+  el.append(drawing);
   return el;
 }
 

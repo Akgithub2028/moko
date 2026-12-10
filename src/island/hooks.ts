@@ -16,7 +16,8 @@ import { parseClaudePlan, restorePlanUsage } from "../core/plan";
 import { setClaudePlanUsage, storedClaudePlanUsage } from "../views/usage";
 import { N_, t } from "../i18n/i18n";
 import { asRule, ruleLabel } from "../core/rules";
-import { Sessions } from "../core/sessions";
+import { Sessions, sessionKey } from "../core/sessions";
+import { MOKO_ATTENTION, mokoEventState, mokoGroup } from "../moko/state";
 
 const CLAUDE_ID = "integration_claude";
 const CURSOR_ID = "agent_cursor";
@@ -76,6 +77,8 @@ export interface HookPayload {
   session_id?: string;
   cwd?: string;
   message?: string;
+  notification_type?: string;
+  error?: string;
   /** UserPromptSubmit carries `prompt`; `message` belongs to Notification/Stop. */
   prompt?: string;
   /** Stop: the turn's final answer (Markdown) — Claude Code's, Hermes's, Codex's. */
@@ -303,6 +306,18 @@ export function handleHook(island: Island, payload: HookPayload) {
   const agentId = validAgent ? `agent_${validAgent}` : workspaceId;
   const isExternalAgent = validAgent !== null;
   const sessionId = payload.session_id ?? "";
+  const key = sessionKey(agentId, sessionId);
+  const now = Date.now();
+  let moko = mokoEventState(payload);
+  const shouldNotify = name === "Notification" ? !!moko : !!sessionId && (name === "Stop" || name === "StopFailure");
+  const notice = shouldNotify
+    ? JSON.stringify([name, payload.notification_type, payload.error, payload.last_assistant_message ?? payload.message]) : undefined;
+  if (notice && Sessions.isRepeatedNotice(key, notice, now)) return;
+  if (name === "PermissionRequest" && payload.request_id && payload.request_id === State.pendingApproval?.requestId) {
+    void Bridge.approvalAck(payload.request_id);
+    return;
+  }
+
 
   /** Alerts force the island open; work events only reveal the compact island. */
   const surface = (view: Parameters<Island["alert"]>[0], isAlert: boolean) => {
@@ -415,12 +430,11 @@ export function handleHook(island: Island, payload: HookPayload) {
 
     case "Notification": {
       const message = payload.message ?? "";
-      const lower = message.toLowerCase();
-      if (lower.includes("rate limit") || lower.includes("limite d")) {
+      if (moko === "rate-limited") {
         supersedeStop();
         State.updateTask(agentId, "ratelimit");
         Sound.play("rate");
-      } else if (message.endsWith("?")) {
+      } else if (moko === "waiting-for-input") {
         supersedeStop();
         State.updateTask(agentId, "question");
         State.appendStep(agentId, message);
@@ -443,8 +457,10 @@ export function handleHook(island: Island, payload: HookPayload) {
       Sound.play("finish");
       // A card waiting for an answer is never covered by another alert.
       // In the sky island the reply comes in a bubble under it, whoever said it.
-      const inBubble = !State.pendingApproval && island.sayReply(agentId, finalText);
-      if (focused && !State.pendingApproval) {
+      const attention = mokoGroup(Sessions.list.filter((session) => session.key !== key), null, false, "idle", now);
+      const canShow = !State.pendingApproval && !MOKO_ATTENTION.has(attention.state);
+      const inBubble = canShow && island.sayReply(agentId, finalText);
+      if (focused && canShow) {
         if (!inBubble) surface("finished", true);
       } else State.setPillBadge(agentId, "finished");
       cancelStopTimer(agentId);
@@ -515,6 +531,7 @@ export function handleHook(island: Island, payload: HookPayload) {
       // answer given for you is never given unseen.
       const rule = asRule(payload.moko_rule);
       if (rule && requestId) {
+        moko = "working";
         ensurePill();
         void Bridge.approvalByRule(requestId);
         State.appendStep(agentId, rule.learned
@@ -589,7 +606,9 @@ export function handleHook(island: Island, payload: HookPayload) {
       prompt: payload.prompt,
       line: pill ? lastTextStep(pill.steps) : undefined,
       final: pill?.finalLine,
-      now: Date.now(),
+      now,
+      moko,
+      notice,
     });
   }
   State.notify();

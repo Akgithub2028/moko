@@ -1,27 +1,25 @@
 // The website's social card (site/public/og.jpg, 1200×630): a golden-hour
-// sky with Moko, from the app's own renderer, and the tagline. Not shipped.
+// woodland with Moko and the tagline.
 
 import "@fontsource-variable/nunito/wght.css";
-import { DEFAULT_WALLPAPER } from "../src/sky/prefs";
-import { sampleSky, sceneSpec } from "../src/sky/scenes";
-import { SkyRenderer } from "../src/sky/render";
+import woodland from "../Moko_Landing_Scene_Kit/scenes/01_dawn_hero/01_dawn_hero_frame_01.png?url";
 
 const W = 1200;
 const H = 630;
-const params = new URLSearchParams(location.search);
 const canvas = document.getElementById("og") as HTMLCanvasElement;
 canvas.width = W;
 canvas.height = H;
 const ctx = canvas.getContext("2d")!;
 
-const spec = sceneSpec(
-  new Date(2026, 9, 18, 17, 40),
-  "idle",
-  { ...DEFAULT_WALLPAPER, mokoX: 0.25, mokoY: 0.5, mokoSize: 0.54 },
-  { choice: { theme: "golden", phase: "golden" }, sky: sampleSky("golden") },
-);
-spec.seed = Number(params.get("seed") ?? 11);
-new SkyRenderer().render(ctx, spec, 40_000, { still: true });
+const image = new Image();
+image.src = woodland;
+await image.decode();
+ctx.drawImage(image, 0, 0, W, H);
+const veil = ctx.createLinearGradient(560, 0, W, 0);
+veil.addColorStop(0, "#fae3cd00");
+veil.addColorStop(1, "#fae3cdbb");
+ctx.fillStyle = veil;
+ctx.fillRect(560, 0, W - 560, H);
 
 const FONT = `"Nunito Variable", ui-rounded, system-ui, sans-serif`;
 await document.fonts.load(`900 130px "Nunito Variable"`);
@@ -34,7 +32,7 @@ ctx.font = `900 150px ${FONT}`;
 ctx.fillText("Moko", x - 6, 310);
 ctx.fillStyle = "#1a1a1a";
 // The tagline on two lines, as large as fits.
-const lines = ["A little cloud at the top", "of your screen."];
+const lines = ["Your coding agents,", "at a glance."];
 let size = 40;
 for (; size > 24; size--) {
   ctx.font = `750 ${size}px ${FONT}`;

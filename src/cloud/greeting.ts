@@ -3,6 +3,7 @@
 // a quick little hand, then comes back and settles in the compact island.
 // Everything is laid out in the same 640×150 reference space as on macOS.
 
+import { paintMoko, mokoCanvasImage } from "../moko/canvas";
 import { closeCurve } from "../core/anim";
 import { Sound } from "../core/sound";
 import { COMPACT_W, NOTCH_H, NOTCH_W } from "../core/layout";
@@ -452,6 +453,10 @@ function drawCloud(x: CanvasRenderingContext2D, p: Pose) {
   x.translate(p.x, p.y);
   x.rotate(p.tilt);
   x.scale(p.sx, p.sy);
+  if (paintMoko(x, p.badge > 0.5 ? "completed" : "starting", p.hb * 1.62)) {
+    x.restore();
+    return;
+  }
 
   drawHandL(x, hw, hh, p);
   drawHandR(x, hw, hh, p);
@@ -613,6 +618,8 @@ export class Greeting {
   onComplete: (() => void) | null = null;
 
   start() {
+    mokoCanvasImage("starting");
+    mokoCanvasImage("completed");
     this.startMs = performance.now();
     this.tc = Number.POSITIVE_INFINITY;
     this.fired = false;

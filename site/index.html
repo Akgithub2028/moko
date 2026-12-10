@@ -16,37 +16,37 @@
         document.documentElement.setAttribute("data-os", os);
       })();
     </script>
-    <title>Moko · a little cloud at the top of your screen</title>
+    <title>Moko · your coding agents at a glance</title>
     <meta
       name="description"
-      content="Moko is a small cloud at the top of your screen. He answers Claude Code, Codex, Cursor and Gemini CLI, keeps what you copy and the files you drop, rings your timers, says the weather and types what you say, offline. Free and open source, for Windows and Linux."
+      content="Moko is an orange mushroom at the top of your screen. He answers Claude Code, Codex, Cursor and Gemini CLI, keeps what you copy and the files you drop, rings your timers, says the weather and types what you say, offline. Free and open source, for Windows and Linux."
     />
     <meta name="theme-color" content="#000000" />
-    <link rel="canonical" href="https://Akgithub2028.github.io/moko/" />
+    <link rel="canonical" href="https://akgithub2028.github.io/moko/" />
     <link rel="icon" type="image/png" sizes="32x32" href="../src-tauri/icons/32x32.png" />
     <link rel="apple-touch-icon" href="../src-tauri/icons/128x128@2x.png" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Moko" />
-    <meta property="og:title" content="Moko · a little cloud at the top of your screen" />
+    <meta property="og:title" content="Moko · your coding agents at a glance" />
     <meta
       property="og:description"
       content="Answer your coding agents, keep your clipboard, files and timers, dictate offline and say « OK Moko ». Free and open source, for Windows and Linux."
     />
-    <meta property="og:url" content="https://Akgithub2028.github.io/moko/" />
-    <meta property="og:image" content="https://Akgithub2028.github.io/moko/og.jpg" />
+    <meta property="og:url" content="https://akgithub2028.github.io/moko/" />
+    <meta property="og:image" content="https://akgithub2028.github.io/moko/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Moko, a small white cloud with round eyes, floating in a golden-hour sky above a sea of clouds" />
+    <meta property="og:image:alt" content="Moko, a smiling orange mushroom in the woodland" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Moko · a little cloud at the top of your screen" />
+    <meta name="twitter:title" content="Moko · your coding agents at a glance" />
     <meta
       name="twitter:description"
       content="Answer your coding agents, keep your clipboard, files and timers, dictate offline and say « OK Moko ». Free and open source, for Windows and Linux."
     />
-    <meta name="twitter:image" content="https://Akgithub2028.github.io/moko/og.jpg" />
-    <meta name="twitter:image:alt" content="Moko, a small white cloud with round eyes, floating in a golden-hour sky above a sea of clouds" />
+    <meta name="twitter:image" content="https://akgithub2028.github.io/moko/og.jpg" />
+    <meta name="twitter:image:alt" content="Moko, a smiling orange mushroom in the woodland" />
 
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./main.ts"></script>
@@ -63,7 +63,7 @@
         <a class="nav-link" href="#features">Features</a>
         <a class="nav-link" href="#try">Try it</a>
         <a class="nav-link" href="#install">Install</a>
-        <button type="button" class="nav-sound" aria-pressed="false" title="The sky's sound, and Moko's">
+        <button type="button" class="nav-sound" aria-pressed="false" title="Forest ambience and Moko’s sounds">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
             <g class="snd-off"><path d="m16 9.5 5 5m0-5-5 5" /></g>
@@ -82,19 +82,23 @@
     </svg>
 
     <main id="top">
-      <!-- The journey: the sky and Moko stay put (sticky) while the sections
+      <!-- The woodland and Moko stay put while the sections
            scroll over them; each section sets the scene and his mood. -->
       <div class="journey">
         <div class="stage">
-          <canvas class="sky" aria-hidden="true"></canvas>
+          <div class="forest-stage" aria-hidden="true">
+            <div class="forest-layer" data-forest="forest">
+              <img src="../Moko_Landing_Scene_Kit/scenes/02_forest_features/02_forest_features_frame_01.png" width="836" height="470" alt="" fetchpriority="high" />
+            </div>
+          </div>
           <canvas class="moko-layer" aria-hidden="true"></canvas>
           <button class="poke" type="button" aria-label="Poke Moko"></button>
         </div>
 
-        <section class="step hero" data-scene="real" data-mood="idle" aria-labelledby="hero-title">
+        <section class="step hero" data-scene="forest" data-mood="idle" aria-labelledby="hero-title">
           <div class="hero-copy">
             <h1 id="hero-title" class="wordmark">Moko</h1>
-            <p class="tagline">A little cloud at the top of your screen, for your coding agents and the rest of your&nbsp;day.</p>
+            <p class="tagline">A little orange mushroom at the top of your screen, for your coding agents and the rest of your&nbsp;day.</p>
             <div class="cta">
               <a class="btn btn-primary" data-react="love" data-os-show="windows other" href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Windows-setup.exe">
                 <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16.5h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -114,9 +118,9 @@
             <p class="fine" data-os-show="other">For Windows 10 and 11, and Linux: <a href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Linux-amd64.deb">.deb</a> · <a href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Linux-x86_64.rpm">.rpm</a></p>
           </div>
 
-          <p class="sky-note">
-            <span class="sky-glyph" aria-hidden="true"></span>
-            <span class="sky-line">The sky is the limit.</span>
+          <p class="forest-note">
+            <span class="forest-glyph" aria-hidden="true"></span>
+            <span class="forest-line">Moko’s woodland</span>
           </p>
 
           <a class="scroll-cue" href="#features" aria-label="Scroll to the features">
@@ -124,7 +128,7 @@
           </a>
         </section>
 
-        <section class="step feature" id="features" data-scene="clear" data-mood="working" aria-labelledby="f-agents">
+        <section class="step feature" id="features" data-scene="forest" data-mood="working" aria-labelledby="f-agents">
           <article class="card">
             <p class="kicker">Your agents</p>
             <h2 id="f-agents">Every session, live.</h2>
@@ -136,8 +140,8 @@
               <li>Claude Code</li><li>Codex</li><li>Cursor</li><li>Gemini CLI</li><li>Copilot CLI</li><li>OpenCode</li><li>Amp</li>
             </ul>
             <figure class="shot">
-              <img data-shot="agents" src="./shots/agents.png" loading="lazy" decoding="async"
-                alt="Moko's island showing a Claude Code session at work: the files it reads and edits, with the lines added and removed" />
+              <img data-shot="agents" src="./shots/agents.jpg" loading="lazy" decoding="async"
+                alt="Moko's island showing Claude Code writing to retry.test.ts and adding 15 lines" />
             </figure>
           </article>
         </section>
@@ -152,20 +156,20 @@
               terminal as usual.
             </p>
             <figure class="shot">
-              <img data-shot="approval" src="./shots/approval.png" loading="lazy" decoding="async"
+              <img data-shot="approval" src="./shots/approval.jpg" loading="lazy" decoding="async"
                 alt="A permission request in the island: the command an agent wants to run, with Deny and Allow buttons" />
             </figure>
           </article>
         </section>
 
-        <section class="step feature" data-scene="clear" data-mood="idle" aria-labelledby="f-tools">
+        <section class="step feature" id="tools" data-scene="forest" data-mood="idle" aria-labelledby="f-tools">
           <article class="card">
             <p class="kicker">Everyday tools</p>
             <h2 id="f-tools">Timers, what you copied, your files, the weather.</h2>
             <p>
               The island's Tools tab: type “25m tea” for a timer or run Focus rounds, find what you copied an hour
               ago, drop files on Moko and drag them out into any app later, set the volume and the brightness, mute
-              every microphone at once, and see the rain coming. What matters shows in the folded island: a timer
+              every microphone at once, and check the weather forecast. What matters shows in the folded island: a timer
               counting down, Mic off, the line of the song playing.
             </p>
             <ul class="chips" aria-label="The tools">
@@ -173,7 +177,7 @@
             </ul>
             <figure class="shot">
               <img data-shot="tools" src="./shots/tools.jpg" loading="lazy" decoding="async"
-                alt="The island's Tools tab: a tea timer and a Focus round counting down, with Moko raining into a glass as the time goes by" />
+                alt="Moko inside a progress ring for a tea timer, next to a Focus round and a reminder. The file shelf is below." />
             </figure>
           </article>
         </section>
@@ -194,12 +198,12 @@
             </ul>
             <figure class="shot">
               <img data-shot="dock" src="./shots/dock.jpg" loading="lazy" decoding="async"
-                alt="Moko's dock at the bottom of a golden sky: the apps, Moko with dots for his agents and a plan gauge, a song playing with its line, and the time" />
+                alt="Moko's dock: the apps, Moko with dots for his agents and a plan gauge, a song playing with its line, and the time" />
             </figure>
           </article>
         </section>
 
-        <section class="step feature" data-scene="cloudy" data-mood="thinking" aria-labelledby="f-voice">
+        <section class="step feature" data-scene="mycelium" data-mood="thinking" aria-labelledby="f-voice">
           <article class="card">
             <p class="kicker">Your voice</p>
             <h2 id="f-voice">Hold Right Ctrl and talk.</h2>
@@ -209,36 +213,36 @@
               your own CPU.
             </p>
             <figure class="shot">
-              <img data-shot="dictation" src="./shots/dictation.png" loading="lazy" decoding="async"
+              <img data-shot="dictation" src="./shots/dictation.jpg" loading="lazy" decoding="async"
                 alt="Moko listening while Right Ctrl is held, and the Notetaker's transcript of a call with its summary" />
             </figure>
           </article>
         </section>
 
-        <section class="step feature" data-scene="sunset" data-mood="idle" aria-labelledby="f-ok">
+        <section class="step feature" data-scene="dawn" data-mood="idle" aria-labelledby="f-ok">
           <article class="card">
             <p class="kicker">« OK Moko »</p>
-            <h2 id="f-ok">Ask out loud. Nothing leaves your computer.</h2>
+            <h2 id="f-ok">Ask out loud with “OK Moko.”</h2>
             <p>
               Ask for a timer, the weather, your music, what you spent this month, or to open an app. Moko answers
               with Claude and your own key, or with a model on your own machine through Ollama, such as
-              <code>qwen3.5:9b</code>. Then nothing leaves your computer.
+              <code>qwen3.5:9b</code>. With Ollama, the model processes your requests locally.
             </p>
             <figure class="shot">
-              <img data-shot="ok-moko" src="./shots/ok-moko.png" loading="lazy" decoding="async"
-                alt="« OK Moko » answering a spoken question in the island, with a local model as Moko's brain" />
+              <img data-shot="ok-moko" src="./shots/ok-moko.jpg" loading="lazy" decoding="async"
+                alt="Moko's island showing a Claude-powered answer about what changed in the demo project" />
             </figure>
           </article>
         </section>
 
-        <section class="step feature" data-scene="golden" data-mood="finished" aria-labelledby="f-window">
+        <section class="step feature" data-scene="mycelium" data-mood="finished" aria-labelledby="f-window">
           <article class="card">
             <p class="kicker">The Moko window</p>
             <h2 id="f-window">Set up in two minutes, in the stars.</h2>
             <p>
               The first time, a short setup asks what you code with, how the island opens and which tools and voice
               you want. Each step lights a star on Moko's outline, until he is drawn in the night and opens his eyes.
-              After that, the window shows your day under the real sky, pitch black or white.
+              After that, the window shows your day in a dark or light theme.
             </p>
             <ul class="chips" aria-label="Pills that can sit beside Moko">
               <li>GitHub</li><li>Vercel</li><li>Stripe</li><li>n8n</li><li>Spotify</li><li>Finance</li><li>Calendar</li>
@@ -250,27 +254,19 @@
           </article>
         </section>
 
-        <section class="step feature dark" data-scene="night" data-mood="sleeping" aria-labelledby="f-sky">
+        <section class="step feature dark" data-scene="midnight" data-mood="sleeping" aria-labelledby="f-wallpaper">
           <article class="card">
-            <p class="kicker">Your sky</p>
-            <h2 id="f-sky">Skies for your desktop, lit by the real sun.</h2>
-            <p>
-              Clear, cloudy, golden, sunset, night, space and storm, drawn by Moko and lit by the sun where you are,
-              with the weather following his mood. Live on the desktop, still on the lock screen. The skies on this
-              page are the very same.
-            </p>
-            <figure class="shot">
-              <img data-shot="wallpaper" src="./shots/wallpaper.png" loading="lazy" decoding="async"
-                alt="A live wallpaper: a night sky over a sea of clouds, with Moko asleep in the middle" />
-            </figure>
+            <p class="kicker">Your desktop</p>
+            <h2 id="f-wallpaper">Give your desktop a quieter backdrop.</h2>
+            <p>Choose a live wallpaper or a still lock-screen image from Moko’s desktop settings.</p>
           </article>
         </section>
 
-        <div class="step beat dark" data-scene="space" data-mood="sleeping">
-          <p class="card card-small">Late at night, when he falls asleep, he drifts off into space.</p>
+        <div class="step beat dark" data-scene="midnight" data-mood="sleeping">
+          <p class="card card-small">When the work is done, Moko settles in for the night.</p>
         </div>
 
-        <section class="step try" id="try" data-scene="real" data-mood="idle" data-away aria-labelledby="try-title">
+        <section class="step try" id="try" data-scene="golden" data-mood="idle" data-away aria-labelledby="try-title">
           <h2 id="try-title">Try the island.</h2>
           <div class="demo" data-state="waiting">
             <div class="demo-box">
@@ -292,7 +288,7 @@
           </div>
           <p class="demo-caption">
             This is the real island, running in your browser in demo mode. Pick a moment, answer it, hover the
-            island: the sky follows his mood as his wallpaper does on your desktop. No agent is connected and nothing
+            island. The woodland follows his mood. No agent is connected and nothing
             is sent anywhere.
           </p>
         </section>
@@ -310,17 +306,13 @@
               <h3>MIT licensed</h3>
               <p>
                 Read the code, fork it, make it yours. Moko is built in the open with Tauri, Rust and TypeScript, and
-                every bit of him (the cloud, the icon, the sounds, the skies) is drawn or synthesised in code.
+                its sounds are synthesized locally.
               </p>
               <a class="link" href="https://github.com/Akgithub2028/moko">github.com/Akgithub2028/moko</a>
             </div>
             <div class="panel">
-              <h3>Forked from Coucou, with thanks</h3>
-              <p>
-                Moko started as a fork of <a href="https://github.com/Louis-CFM/coucou">Coucou</a> by Louis Raillé and
-                builds on its Windows and Linux app. Moko's name, character, icon and sounds are its own, and Moko is
-                not made or endorsed by Coucou's author.
-              </p>
+              <h3>Maintainer</h3>
+              <p>Moko is maintained by <a href="https://github.com/Akgithub2028">Akgithub2028</a>.</p>
             </div>
             <div class="panel">
               <h3>Come and help</h3>
@@ -455,11 +447,11 @@ chmod +x Moko-Linux-x86_64.AppImage</code></pre>
         </section>
 
         <section class="block star" id="star" aria-labelledby="star-title">
-          <div class="star-sky" aria-hidden="true"></div>
+          <div class="star-moko" aria-hidden="true"></div>
           <h2 id="star-title">Give Moko a star.</h2>
           <p>
             If he makes your days a little lighter, a star on GitHub helps other people find him. It's
-            also the nicest way to say thank you, and it keeps the skies coming.
+            also a way to thank the project’s contributors.
           </p>
           <div class="star-cta">
             <a class="btn btn-primary" href="https://github.com/Akgithub2028/moko"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="currentColor"/></svg> Star on GitHub</a>
@@ -472,7 +464,7 @@ chmod +x Moko-Linux-x86_64.AppImage</code></pre>
             <canvas class="foot-moko" width="100" height="100" aria-hidden="true"></canvas>
             <div>
               <p class="foot-name">Moko</p>
-              <p>A little cloud at the top of your screen.</p>
+              <p>A little orange mushroom at the top of your screen.</p>
             </div>
           </div>
           <nav class="foot-links" aria-label="Links">
@@ -482,9 +474,7 @@ chmod +x Moko-Linux-x86_64.AppImage</code></pre>
             <a href="https://github.com/Akgithub2028/moko/blob/main/LICENSE">MIT License</a>
           </nav>
           <p class="foot-note">
-            © 2026 Akgithub2028. Forked from <a href="https://github.com/Louis-CFM/coucou">Coucou</a> by Louis Raillé,
-            with thanks. This page has no cookies and no analytics: your sky is worked out in your browser, from your
-            time zone.
+            Maintained by <a href="https://github.com/Akgithub2028">Akgithub2028</a>. This page uses no cookies or analytics.
           </p>
         </footer>
       </div>

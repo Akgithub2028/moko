@@ -78,7 +78,7 @@ test("the one whose card waits is asking, and comes first", () => {
   assert.equal(store.list.find((s) => s.sessionId === "a").phase, "working");
 });
 
-test("Clear takes the finished ones, silence takes the rest, and the list has a cap", () => {
+test("Clear takes the finished ones, silence takes the rest, and active sessions survive the history cap", () => {
   const store = new SessionStore();
   event(store, CLAUDE, "a", "UserPromptSubmit", 0, { prompt: "One" });
   event(store, CODEX, "c", "Stop", 1);
@@ -92,8 +92,11 @@ test("Clear takes the finished ones, silence takes the rest, and the list has a 
   assert.deepEqual(store.list.map((s) => s.sessionId), ["e"]);
 
   for (let n = 0; n < 20; n++) event(store, CLAUDE, `s${n}`, "UserPromptSubmit", 5 * 3600 + n, { prompt: "x" });
+  assert.equal(store.list.length, 21);
+  assert.ok(store.list.some((s) => s.sessionId === "s0") && store.list.some((s) => s.sessionId === "s19"));
+  for (let n = 0; n < 20; n++) event(store, CLAUDE, `s${n}`, "Stop", 5 * 3600 + 20 + n);
   assert.equal(store.list.length, 12);
-  assert.ok(store.list.some((s) => s.sessionId === "s19") && !store.list.some((s) => s.sessionId === "s0"));
+  assert.ok(store.list.some((s) => s.sessionId === "e") && store.list.some((s) => s.sessionId === "s19"));
 });
 
 test("the demo's sessions are swapped in and out whole", () => {

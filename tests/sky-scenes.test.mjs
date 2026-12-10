@@ -88,7 +88,7 @@ test("the moon shows at night, never in a storm or in space", () => {
 });
 
 test("on the lock screen Moko stays below the clock", () => {
-  const prefs = wallpaperPrefs({ mokoY: 0.3, mokoSize: 0.35, mokoX: 0.2 });
+  const prefs = wallpaperPrefs({ cielY: 0.3, cielSize: 0.35, cielX: 0.2 });
   assert.deepEqual(mokoPlacement(prefs, false), { size: 0.35, x: 0.2, y: 0.3 });
   const lock = mokoPlacement(prefs, true);
   assert.ok(lock.y >= 0.7);
@@ -112,15 +112,15 @@ test("preferences: off by default, broken fields put back", () => {
   assert.equal(DEFAULT_WALLPAPER.desktop, false);
   assert.equal(DEFAULT_WALLPAPER.lockScreen, false);
   const p = wallpaperPrefs({
-    desktop: "yes", live: 0, lat: 123, lon: -45, mokoSize: 9, mokoX: -1, refreshMinutes: "soon",
+    desktop: "yes", live: 0, lat: 123, lon: -45, cielSize: 9, cielX: -1, refreshMinutes: "soon",
     sources: { night: "photos", storm: "paint", lava: "photos" }, extra: { kept: true },
   });
   assert.equal(p.desktop, false);
   assert.equal(p.live, true);
   assert.equal(p.lat, null);
   assert.equal(p.lon, -45);
-  assert.equal(p.mokoSize, 0.6);
-  assert.equal(p.mokoX, 0);
+  assert.equal(p.cielSize, 0.6);
+  assert.equal(p.cielX, 0);
   assert.equal(p.refreshMinutes, 15);
   assert.deepEqual(p.sources, { night: "photos" });
   assert.deepEqual(p.extra, { kept: true }, "unknown keys are kept");

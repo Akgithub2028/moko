@@ -57,7 +57,7 @@ class LiveWallpaper {
       const choice = chooseScene(new Date(), mood, prefs);
       void this.onScene({
         mood, theme: (q.get("theme") as LiveScene["theme"]) ?? choice.theme, phase: choice.phase,
-        photoPath: null, lat: null, lon: null, moko: { size: prefs.mokoSize, x: prefs.mokoX, y: prefs.mokoY },
+        photoPath: null, lat: null, lon: null, moko: { size: prefs.cielSize, x: prefs.cielX, y: prefs.cielY },
       });
     }
   }
@@ -105,7 +105,7 @@ class LiveWallpaper {
       this.fade = { canvas: copy, start: performance.now() };
     }
     const prefs = wallpaperPrefs({
-      lat: scene.lat, lon: scene.lon, mokoSize: scene.moko.size, mokoX: scene.moko.x, mokoY: scene.moko.y,
+      lat: scene.lat, lon: scene.lon, cielSize: scene.moko.size, cielX: scene.moko.x, cielY: scene.moko.y,
     });
     this.spec = sceneSpec(new Date(), scene.mood, prefs, { choice: { theme: scene.theme, phase: scene.phase } });
     this.specAt = performance.now();

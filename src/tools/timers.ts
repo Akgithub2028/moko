@@ -1,6 +1,6 @@
 // Tools → Timers: a quick field ("5", "25m tea", "18:30 call mum"), lengths
-// to pick, Focus rounds, and what is set — counting down beside the rain
-// clock. Rust keeps them (src-tauri/src/timers.rs), so they ring with the
+// to pick, Focus rounds, and what is set — counting down beside Moko's
+// progress dial. Rust keeps them (src-tauri/src/timers.rs), so they ring with the
 // island shut.
 
 import { Bridge } from "../core/bridge";
@@ -13,7 +13,7 @@ import { twelveHours } from "../views/clockformat";
 import type { ViewActions } from "../views/views";
 import { language, t, tl } from "../i18n/i18n";
 import { Tools } from "./store";
-import { RainClock, type RainMood } from "./rainclock";
+import { TimerDial, type TimerMood } from "./timer-dial";
 import { roundButton, typingField } from "./ui";
 import type { ToolPanel } from "./view";
 
@@ -49,9 +49,9 @@ export function timerName(x: TimerItem): string {
 }
 
 export function buildTimers(actions: ViewActions): ToolPanel {
-  const rain = new RainClock();
-  const big = h("div", { class: "rain-time" });
-  const caption = h("div", { class: "rain-caption" });
+  const dial = new TimerDial();
+  const big = h("div", { class: "dial-time" });
+  const caption = h("div", { class: "dial-caption" });
 
   const input = typingField(h("input", {
     class: "tool-input",
@@ -85,7 +85,7 @@ export function buildTimers(actions: ViewActions): ToolPanel {
 
   const list = h("div", { class: "tool-list timers-list" });
   const el = h("div", { class: "tool tool-timers" },
-    h("div", { class: "rain-side" }, rain.el, big, caption),
+    h("div", { class: "dial-side" }, dial.el, big, caption),
     h("div", { class: "tool-main" }, quickRow, hint, presets, list),
   );
 
@@ -188,13 +188,13 @@ export function buildTimers(actions: ViewActions): ToolPanel {
   function paintSide(now: number) {
     const timers = ordered(Tools.timers, now);
     const lead = timers.find((x) => x.kind !== "reminder") ?? null;
-    let mood: RainMood = "idle";
+    let mood: TimerMood = "idle";
     if (lead?.ringing) mood = "rang";
     else if (lead?.left != null) mood = "paused";
     else if (lead?.kind === "focus") mood = lead.phase === "break" ? "break" : "focus";
     else if (lead) mood = "timer";
-    rain.mood = mood;
-    rain.progress = lead ? (lead.ringing ? 1 : progress(lead, now)) : 0;
+    dial.mood = mood;
+    dial.progress = lead ? (lead.ringing ? 1 : progress(lead, now)) : 0;
     big.textContent = lead ? (lead.ringing ? t("Time's up") : clock(msLeft(lead, now))) : "";
     caption.textContent = lead ? timerName(lead) : "";
     big.classList.toggle("rang", !!lead?.ringing);
@@ -229,7 +229,7 @@ export function buildTimers(actions: ViewActions): ToolPanel {
         for (const x of Tools.timers) paintClock(x, now);
         paintSide(now);
       }
-      return rain.frame(nowMs) || Tools.timers.some((x) => x.left == null && x.kind !== "reminder");
+      return dial.frame(nowMs) || Tools.timers.some((x) => x.left == null && x.kind !== "reminder");
     },
     focus() {
       input.focus();

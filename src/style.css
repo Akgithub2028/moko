@@ -1,3 +1,5 @@
+@import "./moko/mascot.css";
+
 /* Moko for Windows — same palette, sizes and type scale as the macOS island.
    Every colour below is copied from the Swift views. */
 
@@ -496,7 +498,6 @@ body {
   height: min(14px, 100%);
 }
 
-#bot-canvas,
 #greeting-canvas {
   position: absolute;
   pointer-events: none;
@@ -5024,14 +5025,14 @@ html[data-dir="rtl"] #views :is(.bubble, .reply .md-p, .reply .md-h, .reply .md-
   cursor: default;
 }
 
-/* Timers: the rain clock beside the quick field and what is set. */
+/* Timers: Moko's progress dial beside the quick field and active timers. */
 
 .tool-timers {
   flex-direction: row;
   gap: 10px;
 }
 
-.rain-side {
+.dial-side {
   flex: 0 0 104px;
   display: flex;
   flex-direction: column;
@@ -5039,11 +5040,11 @@ html[data-dir="rtl"] #views :is(.bubble, .reply .md-p, .reply .md-h, .reply .md-
   margin-top: -2px;
 }
 
-.rain-clock {
+.timer-dial {
   display: block;
 }
 
-.rain-time {
+.dial-time {
   margin-top: 1px;
   font: 700 17px var(--font);
   font-variant-numeric: tabular-nums;
@@ -5052,12 +5053,12 @@ html[data-dir="rtl"] #views :is(.bubble, .reply .md-p, .reply .md-h, .reply .md-
   min-height: 21px;
 }
 
-.rain-time.rang {
+.dial-time.rang {
   font-size: 13px;
   color: var(--amber-text);
 }
 
-.rain-caption {
+.dial-caption {
   max-width: 104px;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -3,6 +3,7 @@
 // voice moves the dots.
 
 import "../src/style.css";
+import { mokoMark } from "../src/moko/mascot";
 import { buildFlowStrip, type FlowSource } from "../src/island/flow";
 import type { PillState } from "../src/core/flow";
 
@@ -32,8 +33,7 @@ for (const [label, over, tall] of CASES) {
   const flow = buildFlowStrip(() => {}, source);
   const strip = document.createElement("div");
   strip.className = "strip";
-  const moko = document.createElement("i");
-  moko.className = "moko";
+  const moko = mokoMark(20, "moko");
   strip.append(moko, flow.el, flow.pop);
   const box = document.createElement("div");
   box.className = tall ? "case tall" : "case";

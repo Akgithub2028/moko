@@ -1,10 +1,5 @@
-/* Moko's website, in the app's colours: pitch black, white type, a hairline
-   where something needs an edge. The one picture is the sky, drawn by the
-   app's own renderer, framed like a screen: Moko floats in it while the
-   features scroll over it as black cards, cut like his island. Words that sit
-   straight on the sky (the hero, "Try it") take a tone picked from it. */
-
 @import "@fontsource-variable/nunito/wght.css";
+@import "../Moko_Landing_Scene_Kit/palette/color_progression.css";
 
 :root {
   --font: "Nunito Variable", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -20,12 +15,12 @@
   --text-2: #a3a3a3;
   --text-3: #787878;
 
-  /* Words straight on the sky: set from the visitor's sky by main.ts. */
-  --sky-ink: #0a0a0a;
-  --sky-ink-soft: rgba(10, 10, 10, 0.72);
-  --sky-btn: #000;
-  --sky-btn-ink: #fff;
-  --sky-line: rgba(10, 10, 10, 0.28);
+  /* Text on the artwork uses the active scene’s contrast. */
+  --forest-ink: #0a0a0a;
+  --forest-ink-soft: rgba(10, 10, 10, 0.72);
+  --forest-btn: #000;
+  --forest-btn-ink: #fff;
+  --forest-line: rgba(10, 10, 10, 0.28);
 
   --header: 64px;
   --frame: 12px;
@@ -34,11 +29,11 @@
 }
 
 :root[data-tone="dark"] {
-  --sky-ink: #fff;
-  --sky-ink-soft: rgba(255, 255, 255, 0.8);
-  --sky-btn: #fff;
-  --sky-btn-ink: #000;
-  --sky-line: rgba(255, 255, 255, 0.36);
+  --forest-ink: #fff;
+  --forest-ink-soft: rgba(255, 255, 255, 0.8);
+  --forest-btn: #fff;
+  --forest-btn-ink: #000;
+  --forest-line: rgba(255, 255, 255, 0.36);
 }
 
 *,
@@ -245,7 +240,7 @@ section[id],
   }
 }
 
-/* ── The stage: the sky, framed like a screen, and Moko in it ─────────────── */
+/* ── The framed woodland stage ─────────────── */
 
 .journey {
   position: relative;
@@ -264,8 +259,8 @@ section[id],
   height: var(--stage-h);
   margin-bottom: calc(-1 * var(--stage-h));
   overflow: hidden;
-  /* Until the first frame: the sky's own colour, set by main.ts. */
-  background: var(--stage-bg, #3a6aa6);
+  /* Fallback before the first illustration loads. */
+  background: var(--moko-dawn-2);
 }
 
 @supports (height: 100svh) {
@@ -282,13 +277,62 @@ section[id],
   display: block;
 }
 
-.stage .sky {
-  opacity: 0;
-  transition: opacity 0.9s ease;
+.forest-stage {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
 }
-
-.stage .sky.on {
-  opacity: 1;
+.forest-layer, .forest-layer img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.forest-layer {
+  background: var(--moko-forest-4);
+  overflow: hidden;
+}
+.forest-layer img {
+  object-fit: cover;
+  object-position: 86% 48%;
+  transform: scale(1.62);
+  transform-origin: 100% 16%;
+}
+.forest-layer[data-forest="forest"] img { transform: scale(1.83); }
+.forest-layer:is([data-forest="dawn"], [data-forest="golden"]) img { transform-origin: 100% 92%; }
+.forest-layer[data-forest="mycelium"] img {
+  transform-origin: 100% 70%;
+}
+.forest-layer[data-forest="midnight"] img {
+  transform-origin: 100% 62%;
+}
+.forest-layer[data-forest="dawn"] { background: var(--moko-dawn-2); }
+.forest-layer[data-forest="mycelium"] { background: var(--moko-mycelium-1); }
+.forest-layer[data-forest="golden"] { background: var(--moko-dusk-2); }
+.forest-layer[data-forest="midnight"] { background: var(--moko-midnight-1); }
+.forest-loop {
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+.forest-loop.ready { opacity: 1; }
+.forest-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 35%, #efc49d54 72%, #eec7a395);
+  transition: background-color .4s ease;
+}
+:root[data-forest-tone="forest"] .forest-stage::after {
+  background: linear-gradient(180deg, transparent 34%, #eff1c34d 66%, #ece8bda3);
+}
+:root[data-tone="dark"] .forest-stage::after {
+  background: linear-gradient(180deg, #10141c16, #14100f56 66%, #16100cc2);
+}
+@media (max-width: 700px) {
+  .forest-layer img { transform: scale(1.18); }
 }
 
 .moko-layer {
@@ -337,7 +381,7 @@ section[id],
 .step button,
 .step .card,
 .step .hero-copy,
-.step .sky-note,
+.step .forest-note,
 .step .demo,
 .step .demo-caption,
 .step h2 {
@@ -353,7 +397,7 @@ section[id],
   align-items: center;
   /* The top third at least is Moko's, however tall the words get. */
   padding: calc(24px + 30vh) 16px 104px;
-  color: var(--sky-ink);
+  color: var(--forest-ink);
   text-align: center;
   transition: color 0.5s ease;
 }
@@ -387,7 +431,7 @@ section[id],
   font-size: clamp(19px, 2.3vw, 25px);
   font-weight: 600;
   line-height: 1.3;
-  color: var(--sky-ink-soft);
+  color: var(--forest-ink-soft);
   text-wrap: balance;
 }
 
@@ -403,15 +447,15 @@ section[id],
   margin-top: 12px;
   font-size: 14.5px;
   font-weight: 550;
-  color: var(--sky-ink-soft);
+  color: var(--forest-ink-soft);
 }
 
 .fine a {
   text-underline-offset: 3px;
 }
 
-/* A small black label, like the island, in the sky's corner. */
-.sky-note {
+/* A small black label, like the island, in the corner of the stage. */
+.forest-note {
   position: absolute;
   left: var(--gutter);
   bottom: 24px;
@@ -432,21 +476,21 @@ section[id],
   transition: opacity 0.8s var(--ease) 0.4s, transform 0.8s var(--ease) 0.4s;
 }
 
-.sky-note.on {
+.forest-note.on {
   opacity: 1;
   visibility: visible;
   transform: none;
 }
 
-.sky-glyph {
+.forest-glyph {
   flex: none;
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--glyph, #fff);
+  background: var(--glyph, #f5a675);
 }
 
-.sky-line {
+.forest-line {
   display: block;
   font-weight: 600;
 }
@@ -469,7 +513,7 @@ section[id],
   .hero {
     padding-bottom: 76px;
   }
-  .sky-note {
+  .forest-note {
     position: relative;
     left: auto;
     bottom: auto;
@@ -518,20 +562,20 @@ section[id],
   background: var(--raised);
 }
 
-/* On the sky: black on a bright sky, white on a dark one. */
+/* Buttons on the woodland stage. */
 .hero .btn-primary,
 .try .btn-primary {
-  background: var(--sky-btn);
-  color: var(--sky-btn-ink);
+  background: var(--forest-btn);
+  color: var(--forest-btn-ink);
 }
 
 .hero .btn-ghost {
-  border-color: var(--sky-line);
-  color: var(--sky-ink);
+  border-color: var(--forest-line);
+  color: var(--forest-ink);
 }
 
 .hero .btn-ghost:hover {
-  background: color-mix(in srgb, var(--sky-btn) 12%, transparent);
+  background: color-mix(in srgb, var(--forest-btn) 12%, transparent);
 }
 
 @media (max-width: 400px) {
@@ -690,7 +734,7 @@ section[id],
 }
 
 @media (max-width: 899px) {
-  /* Moko floats above the cards; the sky changes in the wide gaps between them. */
+  /* Moko floats above the cards; the woodland changes in the wide gaps between them. */
   .feature,
   .beat {
     min-height: 0;
@@ -714,7 +758,7 @@ section[id],
   justify-content: center;
   gap: 24px;
   padding: 16vh 16px 22vh;
-  color: var(--sky-ink);
+  color: var(--forest-ink);
   text-align: center;
   transition: color 0.5s ease;
 }
@@ -735,8 +779,8 @@ section[id],
   aspect-ratio: 900 / 420;
   overflow: hidden;
   border-radius: 24px;
-  /* A screen with the page's sky as its wallpaper: the island lives at its top edge. */
-  border: 1px solid var(--sky-line);
+  /* A screen with the woodland behind it: the island lives at its top edge. */
+  border: 1px solid var(--forest-line);
 }
 
 .demo-frame {
@@ -835,7 +879,7 @@ section[id],
 .demo-caption {
   max-width: 36em;
   font-weight: 550;
-  color: var(--sky-ink-soft);
+  color: var(--forest-ink-soft);
 }
 
 @media (max-width: 640px) {
@@ -855,7 +899,7 @@ section[id],
   }
 }
 
-/* ── Below the sky ────────────────────────────────────────────────────────── */
+/* ── Below the woodland ────────────────────────────────────────────────────────── */
 
 .ground {
   position: relative;
@@ -1114,13 +1158,13 @@ html[data-os="other"] [data-os-show]:not([data-os-show~="other"]) {
   text-align: center;
 }
 
-.star-sky {
+.star-moko {
   display: flex;
   justify-content: center;
   margin: 0 auto 24px;
 }
 
-.star-sky svg {
+.star-moko svg {
   width: min(240px, 60vw);
   height: auto;
   overflow: visible;
@@ -1217,8 +1261,8 @@ html[data-os="other"] [data-os-show]:not([data-os-show~="other"]) {
   html {
     scroll-behavior: auto;
   }
-  .stage .sky,
-  .sky-note,
+  .forest-loop,
+  .forest-note,
   .shot img,
   .demo-frame,
   .btn {

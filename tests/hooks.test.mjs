@@ -645,7 +645,7 @@ test("every session has its own row, read from its pill as each event is handled
   hook({ hook_event_name: "Stop", session_id: "s2", last_assistant_message: "The page is written." });
   assert.equal(Sessions.list[1].phase, "done");
   hook({ hook_event_name: "SessionEnd", session_id: "s1" });
-  assert.deepEqual(Sessions.list.map((s) => s.sessionId), ["s2", "x1"]);
+  assert.deepEqual(Sessions.rows(null, Date.now()).map((s) => s.sessionId).sort(), ["s2", "x1"]);
 });
 
 test("the session whose card waits is the one that asks; Moko's own brain has no row", () => {

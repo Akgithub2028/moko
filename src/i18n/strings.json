@@ -1,5 +1,5 @@
 {
- "_about": "Moko's interface strings, keyed by their English text, with every language but English. Inherited from Coucou's Mac catalog; edit by hand.",
+ "_about": "Moko's interface strings, keyed by their English text, with every language but English. Based on the upstream translation catalog; edit by hand.",
  "languages": [
   "en",
   "zh-Hans",

@@ -3,6 +3,7 @@
 // controls and weather. Nothing reaches Rust: the Bridge is a no-op here.
 
 import "../src/style.css";
+import { mokoMark } from "../src/moko/mascot";
 import { State } from "../src/core/state";
 import { Tools } from "../src/tools/store";
 import { buildTools } from "../src/tools/view";
@@ -102,17 +103,19 @@ const actions = {
 } as unknown as ViewActions;
 
 const root = document.getElementById("cases")!;
-function show(label: string, height: number, el: HTMLElement, bot = { x: 46, y: 32, d: 38 }) {
+function show(label: string, height: number, el: HTMLElement, bot?: { x: number; y: number; d: number }) {
   const c = document.createElement("div");
   c.className = "case";
   const box = document.createElement("div");
   box.className = "box";
   box.style.height = `${height}px`;
-  const moko = document.createElement("i");
-  moko.className = "moko";
-  Object.assign(moko.style, { left: `${bot.x - bot.d / 2}px`, top: `${bot.y - bot.d / 2}px`, width: `${bot.d}px`, height: `${bot.d}px` });
   el.classList.add("on");
-  box.append(el, moko);
+  box.append(el);
+  if (bot) {
+    const moko = mokoMark(bot.d, "moko");
+    Object.assign(moko.style, { left: `${bot.x - bot.d / 2}px`, top: `${bot.y - bot.d / 2}px` });
+    box.append(moko);
+  }
   c.append(Object.assign(document.createElement("span"), { textContent: label }), box);
   root.append(c);
   return el;

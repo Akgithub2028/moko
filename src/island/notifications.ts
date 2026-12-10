@@ -169,10 +169,16 @@ export function buildNotificationCard(
     onChange();
   }
 
+  const received = new Set<string>();
   source((raw) => {
     const n = parseNotification(raw);
     // Paused from the tray: Moko says nothing.
-    if (!n || State.paused) return;
+    if (!n || State.paused || received.has(n.id)) return;
+    received.add(n.id);
+    if (received.size > 128) {
+      const oldest = received.values().next();
+      if (!oldest.done) received.delete(oldest.value);
+    }
     State.notifications = addNotification(State.notifications, n, MAX_UNSEEN);
     // Do not disturb (Tools → Controls): kept in the list, not shown, but
     // for the answer key's, which a press asked for.

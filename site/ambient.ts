@@ -1,8 +1,5 @@
-// The website's sound: a calm bed under the sky, made in Web Audio with no
-// files — slow air, a soft chord that breathes, a glassy chime now and then —
-// that follows the scene on screen: bright by day, warm at golden hour and
-// sunset, low and starry at night, out in space, wind and far thunder in a
-// storm. Moko's own sounds (core/sound, and the demo's) play on top of it.
+// The woodland ambience follows the scene in Web Audio, with soft filtered
+// wind, a quiet chord, and occasional chimes. Moko's own sounds (core/sound, and the demo's) play on top of it.
 // Off until the visitor turns it on; suspended while the tab is hidden.
 
 export type AmbientScene = "clear" | "golden" | "cloudy" | "sunset" | "night" | "space" | "storm";

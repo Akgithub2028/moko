@@ -162,7 +162,7 @@ mod tests {
     }
 
     #[test]
-    fn tools_are_ciels_to_list_and_to_run_with_the_token() {
+    fn tools_are_mokos_to_list_and_to_run_with_the_token() {
         let (ask, asked) = ask_with(Some(r#"{"tools":[{"name":"calendar","inputSchema":{"type":"object"}}]}"#));
         let r = reply(json!({"jsonrpc": "2.0", "id": "a", "method": "tools/list"}), &ask);
         assert_eq!(r["id"], "a");

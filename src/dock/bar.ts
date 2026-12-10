@@ -17,7 +17,7 @@ import {
   type DockApp, type DockPanel, type DockPlaying, type DockPrefs, type DockSnapshot, type DockSource, type DockState, type MagnifyItem, type SystemIcons,
 } from "../core/dock";
 import type { Settings } from "../core/state";
-import { BASE, PUFFS } from "../cloud/shape";
+import { mokoMark } from "../moko/mascot";
 import { Spring } from "../core/anim";
 import { dominantPct, effectivePct } from "../core/plan";
 import { t } from "../i18n/i18n";
@@ -79,19 +79,6 @@ function make(tag: string, attrs: Record<string, string | number>): SVGElement {
   return el;
 }
 
-/** Moko's outline (cloud/shape.ts), with his two eyes. */
-function mokoMark(): SVGSVGElement {
-  const el = make("svg", { viewBox: "-1.1 -0.9 2.2 1.75", class: "moko", "aria-hidden": "true" }) as SVGSVGElement;
-  const body = make("g", { class: "body" });
-  for (const [cx, cy, r] of PUFFS) body.append(make("circle", { cx, cy, r }));
-  body.append(make("ellipse", { cx: 0, cy: BASE.cy, rx: BASE.ax, ry: BASE.ay }));
-  el.append(body);
-  const eyes = make("g", { class: "eyes" });
-  for (const cx of [-0.26, 0.26]) eyes.append(make("ellipse", { class: "eye", cx, cy: 0.12, rx: 0.085, ry: 0.13 }));
-  el.append(eyes);
-  return el;
-}
-
 /** A battery filled as charged, with a bolt while it charges. */
 function batteryIcon(percent: number, charging: boolean): SVGSVGElement {
   const el = make("svg", { viewBox: "0 0 24 24", width: 16, height: 16, "aria-hidden": "true" }) as SVGSVGElement;
@@ -139,7 +126,7 @@ export function buildDockBar(actions: DockActions): DockBar {
   const agentsText = h("span", { class: "txt", hidden: true }, agentsTop, agentsMain);
   // The Claude plan's usage, filling from the bottom as the limit comes near.
   const gauge = h("span", { class: "gauge", hidden: true }, h("i"));
-  const agents = h("button", { class: "hit agents quiet mag" }, h("span", { class: "me" }, mokoMark(), pips), gauge, agentsText);
+  const agents = h("button", { class: "hit agents quiet mag" }, h("span", { class: "me" }, mokoMark(28, "moko"), pips), gauge, agentsText);
   let agentsTimer = 0;
   agents.addEventListener("click", () => {
     window.clearTimeout(agentsTimer);

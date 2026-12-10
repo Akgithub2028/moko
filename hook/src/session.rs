@@ -109,7 +109,7 @@ mod tests {
     }
 
     #[test]
-    fn only_a_token_of_ciels_is_asked_about() {
+    fn only_a_token_of_mokos_is_asked_about() {
         let good = "0123456789abcdef0123456789ABCDEF";
         assert!(is_session(&args(&["--session", good])));
         assert_eq!(token(&args(&["--session", good])), Some(good));

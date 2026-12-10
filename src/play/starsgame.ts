@@ -115,7 +115,7 @@ export function starsGame(): { el: HTMLElement; leave(): void } {
     // Moko names what you drew: the shape as text, for the brain.
     const shape = lines.map((l) => l.map((c) => `(${c % s.size},${Math.floor(c / s.size)})`).join("-")).join("; ");
     void Bridge.gameLine([
-      "You are Moko himself, the little cloud who lives at the top of the user's screen: playful and warm.",
+      "You are Moko himself, the little orange mushroom who lives at the top of the user's screen: playful and warm.",
       `The game is Constellations: the user just joined ${s.pairs.length} pairs of stars on a ${s.size}x${s.size} night sky${perfect ? ", filling every point" : ""}.`,
       `Their lines, as points (column,row): ${shape}`,
       "Give the constellation they drew a short poetic name of two to four words, then a few words on why, all as one line.",

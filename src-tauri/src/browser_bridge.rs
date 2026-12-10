@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use std::path::PathBuf;
 
 /// The bridge's name, as the extension asks for it (extension/sw.js).
-pub const HOST: &str = "io.github.Akgithub2028.moko";
+pub const HOST: &str = "io.github.akgithub2028.moko";
 /// Moko for Chrome, as loaded from extension/ (its manifest's key fixes the id).
 pub const EXTENSION_ID: &str = "jfpabeoddliadjnngnhbelmmcogkgaje";
 

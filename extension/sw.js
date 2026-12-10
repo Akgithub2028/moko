@@ -5,7 +5,7 @@
 // bridge installed (Moko → Settings → Notifications), it does nothing and the
 // pages notify as usual.
 
-const HOST = "io.github.Akgithub2028.moko";
+const HOST = "io.github.akgithub2028.moko";
 /** Icons are made this small (px) before they go to Moko. */
 const ICON = 64;
 /** Notifications whose way back is kept, newest last. */

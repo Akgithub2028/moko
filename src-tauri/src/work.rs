@@ -810,7 +810,7 @@ u UU N... 100644 100644 100644 100644 aaa bbb ccc both.rs\n\
             Place::Project(a_project("asleep", 90)),
             Place::Project(a_project("brollyhub", 2)),
             Place::Project(moko),
-            Place::Folder(Plain { name: "AYIHALABS".into(), path: PathBuf::from("/desk/AYIHALABS"), files: vec![("ops/plan.md".into(), NOW - 3 * DAY)] }),
+            Place::Folder(Plain { name: "WORKSPACE".into(), path: PathBuf::from("/desk/WORKSPACE"), files: vec![("ops/plan.md".into(), NOW - 3 * DAY)] }),
         ];
         let said = brief(&items, &places, NOW, PROMPT_CHARS);
         let lines: Vec<&str> = said.lines().collect();
@@ -819,7 +819,7 @@ u UU N... 100644 100644 100644 100644 aaa bbb ccc both.rs\n\
         assert_eq!(lines[2], "Projects worked in lately, the latest first:");
         assert_eq!(lines[3], "- moko (/work/moko): on main, 3 files not committed, 1 commit not pushed, last commit in the last hour: Work on moko");
         assert_eq!(lines[4], "- brollyhub (/work/brollyhub): on main, last commit 2 days ago: Work on brollyhub");
-        assert_eq!(lines[5], "- AYIHALABS (/desk/AYIHALABS), a folder: changed lately: ops/plan.md (3 days ago)");
+        assert_eq!(lines[5], "- WORKSPACE (/desk/WORKSPACE), a folder: changed lately: ops/plan.md (3 days ago)");
         assert_eq!(lines.len(), 6, "a project asleep for 90 days and what is done are left out");
     }
 
@@ -893,15 +893,15 @@ u UU N... 100644 100644 100644 100644 aaa bbb ccc both.rs\n\
     #[test]
     fn a_session_may_start_in_a_project_or_in_a_work_folder_that_holds_none() {
         let folder = |name: &str, path: &str| Place::Folder(Plain { name: name.into(), path: PathBuf::from(path), files: Vec::new() });
-        let places = [Place::Project(a_project("moko", 0)), folder("AYIHALABS", "/desk/AYIHALABS"), folder("", "/"), folder("moko-notes", "/desk/moko-notes")];
-        assert_eq!(startable(&places, "ayihalabs"), Some(("AYIHALABS", Path::new("/desk/AYIHALABS"))));
-        assert_eq!(startable(&places, "the AYIHALABS folder").unwrap().0, "AYIHALABS");
+        let places = [Place::Project(a_project("moko", 0)), folder("WORKSPACE", "/desk/WORKSPACE"), folder("", "/"), folder("moko-notes", "/desk/moko-notes")];
+        assert_eq!(startable(&places, "workspace"), Some(("WORKSPACE", Path::new("/desk/WORKSPACE"))));
+        assert_eq!(startable(&places, "the WORKSPACE folder").unwrap().0, "WORKSPACE");
         assert_eq!(startable(&places, "notes").unwrap().0, "moko-notes");
         // A project comes before a folder that only holds its name.
         assert_eq!(startable(&places, "moko"), Some(("moko", Path::new("/work/moko"))));
         // A folder with no name is never the one meant.
         assert!(startable(&places, "verilex").is_none() && startable(&places, " ").is_none());
-        assert_eq!(startable_names(&places), ["moko", "AYIHALABS", "moko-notes"]);
+        assert_eq!(startable_names(&places), ["moko", "WORKSPACE", "moko-notes"]);
     }
 
     #[test]

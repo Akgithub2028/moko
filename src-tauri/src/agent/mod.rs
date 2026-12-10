@@ -391,7 +391,7 @@ mod tests {
     }
 
     #[test]
-    fn the_approval_hook_and_the_tools_server_are_ciels_relay() {
+    fn the_approval_hook_and_the_tools_server_are_mokos_relay() {
         let settings: Value = serde_json::from_str(&approval_settings("'/home/me/.local/share/moko/bin/moko-hook' --agent moko PermissionRequest")).unwrap();
         let hook = &settings["hooks"]["PermissionRequest"][0]["hooks"][0];
         assert_eq!(hook["type"], "command");
@@ -406,7 +406,7 @@ mod tests {
     }
 
     #[test]
-    fn only_the_session_s_token_reaches_ciels_tools() {
+    fn only_the_session_s_token_reaches_mokos_tools() {
         set_token(None);
         assert!(!token_ok(""));
         assert!(!token_ok("abc"));
@@ -418,7 +418,7 @@ mod tests {
     }
 
     #[test]
-    fn mcp_lists_ciels_tools_but_the_web_search_and_only_what_claude_may_read() {
+    fn mcp_lists_mokos_tools_but_the_web_search_and_only_what_claude_may_read() {
         let mut settings = crate::settings::Settings::default();
         let names = |s: &crate::settings::Settings| mcp_tools(s).iter().map(|t| t["name"].as_str().unwrap().to_string()).collect::<Vec<_>>();
         let base = names(&settings);

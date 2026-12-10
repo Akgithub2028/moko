@@ -219,5 +219,5 @@ export function buildSessions(actions: ViewActions, onRows: () => void = () => {
 
 /** The island's height on the agents' list, for the rows there are now. */
 export function sessionsHeight(): number {
-  return agentsHeight(Sessions.list.length);
+  return agentsHeight(Sessions.rows(null, Date.now()).length);
 }

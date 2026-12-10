@@ -36,5 +36,5 @@ test("approval cards are for the agents the relay answers, no one else", () => {
   // Must match takes_decisions() in hook/src/reply.rs ("moko": Moko's own
   // brain on the user's Claude Code; "claude-desktop": Claude Code in the
   // Claude app, which the relay answers as Claude Code).
-  assert.deepEqual([...APPROVAL_AGENTS].sort(), ["moko", "claude-desktop", "codex", "copilot", "muse"]);
+  assert.deepEqual([...APPROVAL_AGENTS].sort(), ["claude-desktop", "codex", "copilot", "moko", "muse"]);
 });

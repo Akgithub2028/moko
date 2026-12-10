@@ -1,25 +1,9 @@
-// Moko's website. The hero is the visitor's own sky, right now (the real
-// sun for their time zone); Moko floats in it, follows the pointer and
-// minds being poked. Scrolling down, he stays in view while each feature
-// sets his mood and the sky, which crossfades from scene to scene, until he
-// flies off home to the top of the screen. Everything is drawn by the app's
-// own code: the sky by src/sky (in a worker), Moko by src/cloud.
-//
-// ?time=HH:MM shows the sky at that time of day (for checking the page).
-
+// The original scrolling landing page, backed by the supplied woodland scenes.
 import { BotEngine } from "../src/cloud/engine";
 import { Sound } from "../src/core/sound";
 import type { BotEmoteName, BotStateName } from "../src/core/layout";
-import { MokoPainter } from "../src/sky/moko";
-import { frameFor, type Frame } from "../src/sky/draw";
-import { css, lightFor, luma, mix, type Light, type RGB } from "../src/sky/palette";
-import { DEFAULT_WALLPAPER, type Phase, type Theme } from "../src/sky/prefs";
-import {
-  chooseScene, defaultTheme, realSky, sampleSky, sceneSpec, secondsOfDay, type MokoPlacement, type SceneSpec,
-} from "../src/sky/scenes";
-import { placeFor } from "../src/sky/sun";
-import type { StageEvent, StageMessage, StageView } from "./sky-stage";
 import { Ambient, type AmbientScene } from "./ambient";
+import { ForestStage, type ForestScene as SceneName, type StageView } from "./forest-stage";
 import { mokoMark, constellation } from "../src/hub/constellation";
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -30,175 +14,23 @@ const smooth = (e0: number, e1: number, x: number) => {
 };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-const params = new URLSearchParams(location.search);
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-// ── Time and place ────────────────────────────────────────────────────────────
-
-/** ?time=HH:MM moves the clock to that time today (and lets it run on). */
-const clockOffset = (() => {
-  const m = /^(\d{1,2}):(\d{2})$/.exec(params.get("time") ?? "");
-  if (!m) return 0;
-  const d = new Date();
-  d.setHours(clamp(Number(m[1]), 0, 23), clamp(Number(m[2]), 0, 59), 0, 0);
-  return d.getTime() - Date.now();
-})();
-const pageNow = () => new Date(Date.now() + clockOffset);
-
-// ── The scenes ────────────────────────────────────────────────────────────────
-
-type SceneName = "real" | "clear" | "golden" | "cloudy" | "sunset" | "night" | "space" | "storm";
-// The storm comes last: only the demo's errors call for it.
-const ORDER: SceneName[] = ["real", "clear", "golden", "cloudy", "sunset", "night", "space", "storm"];
-
-/** The journey's skies: a believable sky for each mood, whatever the time. */
-const JOURNEY: Record<Exclude<SceneName, "real">, [Theme, Phase]> = {
-  clear: ["clear", "day"],
-  golden: ["golden", "golden"],
-  cloudy: ["cloudy", "day"],
-  sunset: ["sunset", "sunset"],
-  night: ["night", "night"],
-  space: ["space", "night"],
-  storm: ["storm", "day"],
-};
-
-interface Sky {
-  specs: Record<SceneName, SceneSpec>;
-  phase: Phase;
-}
-
-function computeSky(now: Date): Sky {
-  const place = placeFor(null, null, now);
-  const sky = realSky(now, place);
-  const choice = chooseScene(now, "idle", DEFAULT_WALLPAPER, place);
-  const specs = {
-    real: sceneSpec(now, "idle", DEFAULT_WALLPAPER, { place, choice, sky, noMoko: true }),
-  } as Record<SceneName, SceneSpec>;
-  for (const [name, [theme, phase]] of Object.entries(JOURNEY) as [Exclude<SceneName, "real">, [Theme, Phase]][]) {
-    const sample = sampleSky(phase);
-    // Tonight's moon, in the journey's night.
-    sample.moon = { ...sample.moon, phase: sky.moon.phase };
-    specs[name] = sceneSpec(now, "idle", DEFAULT_WALLPAPER, { place, choice: { theme, phase }, sky: sample, noMoko: true });
-  }
-  return {
-    specs,
-    phase: choice.phase,
-  };
-}
-
-const lightOf = (spec: SceneSpec): Light => lightFor(spec.theme, spec.sun.elevation, spec.afterglow);
-
-let sky = computeSky(pageNow());
-
-// ── Words on the sky ──────────────────────────────────────────────────────────
-
-/** How bright the sky is behind the words (the lower half, where they sit). */
-const brightness = (l: Light) => luma(mix(mix(l.mid, l.horizon, 0.55), l.cmid, 0.25));
-
-/** Text and buttons on the sky: dark ink on a bright sky, white on a dark one. */
-function setTone(bright: number) {
-  const root = document.documentElement;
-  const tone = root.dataset.tone === "dark" ? (bright > 146 ? "light" : "dark") : bright < 130 ? "dark" : "light";
-  if (root.dataset.tone !== tone) root.dataset.tone = tone;
-}
-
-function applyTone() {
-  const spec = sky.specs.real;
-  const l = lightOf(spec);
-  document.documentElement.dataset.tone = brightness(l) > 138 ? "light" : "dark";
-  // Until the first frame: the sky's own colour.
-  $(".stage").style.setProperty("--stage-bg", css(l.mid));
-
-  // The little sun (or moon) beside "The sky is the limit.", in the sky's own light.
-  const glyph: RGB = sky.phase === "night" || sky.phase === "dusk" ? [226, 232, 255] : mix(l.sunColor, [255, 196, 70], 0.7);
-  $(".sky-glyph").style.setProperty("--glyph", css(glyph));
-}
-
-applyTone();
-
-// ── The sky stage (a worker when it can) ──────────────────────────────────────
-
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+let still = motion.matches;
 const stageEl = $(".stage");
-let skyCanvas = $<HTMLCanvasElement>(".stage .sky");
 const mokoCanvas = $<HTMLCanvasElement>(".moko-layer");
 const journey = $(".journey");
-
-let sendQueue: StageMessage[] | null = [];
-let send: (msg: StageMessage) => void = (msg) => sendQueue?.push(msg);
+const forest = new ForestStage($(".forest-stage"));
 
 function stageCss(): { w: number; h: number } {
   return { w: Math.max(1, stageEl.clientWidth), h: Math.max(1, stageEl.clientHeight) };
 }
 
-/** The sky's resolution: soft gradients don't need every pixel, phones even less. */
-function skyPixels(w: number, h: number): { width: number; height: number } {
-  const small = matchMedia("(pointer: coarse)").matches || w < 760;
-  const budget = small ? 0.5e6 : 1.3e6;
-  const k = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(budget / (w * h)));
-  return { width: Math.round(w * k), height: Math.round(h * k) };
-}
-
-let firstFrame = false;
-function onStageEvent(e: StageEvent) {
-  if (e.type !== "drawn" || firstFrame) return;
-  firstFrame = true;
-  skyCanvas.classList.add("on");
-  mokoCanvas.classList.add("on");
-  $(".sky-note").classList.add("on");
-  if (!still) setTimeout(() => engine.greet(), 500);
-}
-
-function startStage(view: StageView) {
-  const { w, h } = stageCss();
-  const init: Extract<StageMessage, { type: "init" }> = {
-    type: "init",
-    ...skyPixels(w, h),
-    scenes: { ...sky.specs },
-    order: ORDER,
-    view,
-    still,
-    t: secondsOfDay(pageNow()),
-    prebuild: true,
-  };
-  const flush = (to: (m: StageMessage) => void) => {
-    send = to;
-    const queued = sendQueue ?? [];
-    sendQueue = null;
-    for (const m of queued) to(m);
-  };
-  const onMainThread = async (canvas: HTMLCanvasElement) => {
-    const { SkyStage } = await import("./sky-stage");
-    // Here every build would hold up the page: each scene is built when first shown.
-    const now = stageCss();
-    const stage = new SkyStage(canvas, { ...init, ...skyPixels(now.w, now.h), view: sentView, prebuild: false }, onStageEvent);
-    flush((m) => stage.handle(m));
-    stage.handle({ type: "run", running });
-  };
-  if ("transferControlToOffscreen" in skyCanvas && typeof Worker === "function") {
-    try {
-      const worker = new Worker(new URL("./sky-worker.ts", import.meta.url), { type: "module" });
-      const offscreen = skyCanvas.transferControlToOffscreen();
-      worker.onmessage = (e: MessageEvent<StageEvent>) => onStageEvent(e.data);
-      worker.onerror = () => {
-        // The worker didn't start: a fresh canvas, drawn on the page.
-        if (firstFrame) return;
-        worker.terminate();
-        const fresh = skyCanvas.cloneNode() as HTMLCanvasElement;
-        skyCanvas.replaceWith(fresh);
-        skyCanvas = fresh;
-        sendQueue = [];
-        send = (msg) => sendQueue?.push(msg);
-        void onMainThread(fresh);
-      };
-      worker.postMessage({ ...init, canvas: offscreen }, [offscreen]);
-      flush((m) => worker.postMessage(m));
-      send({ type: "run", running });
-      return;
-    } catch {
-      /* no worker: below */
-    }
-  }
-  void onMainThread(skyCanvas);
+function setTone(view: StageView) {
+  const scene = view.k < .5 ? view.a : view.b;
+  const tone = scene === "mycelium" || scene === "midnight" ? "dark" : "light";
+  const root = document.documentElement;
+  if (root.dataset.tone !== tone) root.dataset.tone = tone;
+  if (root.dataset.forestTone !== scene) root.dataset.forestTone = scene;
 }
 
 // ── Moko ──────────────────────────────────────────────────────────────────────
@@ -223,65 +55,19 @@ class SiteMoko extends BotEngine {
   }
 }
 
-const engine = new SiteMoko();
+const engine = new SiteMoko(true);
 engine.setState("idle", true);
-const painter = new MokoPainter();
 const mokoCtx = mokoCanvas.getContext("2d")!;
 const poke = $<HTMLButtonElement>(".poke");
 
-/** Scene frames at the Moko layer's size, for the light on him. */
-let frames = {} as Record<SceneName, Frame>;
-
 function sizeMoko() {
   const { w, h } = stageCss();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const mokoScale = Math.min(dpr, Math.sqrt(4.2e6 / (w * h)));
-  mokoCanvas.width = Math.round(w * mokoScale);
-  mokoCanvas.height = Math.round(h * mokoScale);
-  makeFrames();
+  const scale = Math.min(window.devicePixelRatio || 1, 1.6, Math.sqrt(2.5e6 / (w * h)));
+  mokoCanvas.width = Math.round(w * scale);
+  mokoCanvas.height = Math.round(h * scale);
 }
 
-/** Each scene's brightness behind the words, for the tone of the text on it. */
-let brights = {} as Record<SceneName, number>;
-
-function makeFrames() {
-  frames = {} as Record<SceneName, Frame>;
-  for (const name of ORDER) {
-    const spec = { ...sky.specs[name] };
-    frames[name] = frameFor(spec, lightOf(spec), mokoCanvas.width, mokoCanvas.height);
-    brights[name] = brightness(frames[name].light);
-  }
-}
-
-function mixLight(a: Light, b: Light, k: number): Light {
-  const out: Record<string, unknown> = {};
-  for (const key of Object.keys(a) as (keyof Light)[]) {
-    const va = a[key];
-    const vb = b[key];
-    if (Array.isArray(va)) out[key] = mix(va as RGB, vb as RGB, k);
-    else if (typeof va === "number") out[key] = lerp(va, vb as number, k);
-    else out[key] = k < 0.5 ? va : vb;
-  }
-  return out as unknown as Light;
-}
-
-/** The light on Moko between two scenes. */
-function blendFrame(view: StageView, place: MokoPlacement): Frame {
-  const a = frames[view.a as SceneName];
-  const b = frames[view.b as SceneName];
-  const k = view.a === view.b ? 0 : view.k;
-  const base = k < 0.5 ? a : b;
-  const spec = { ...base.spec, moko: place, mood: engine.state };
-  if (k <= 0.001) return { ...a, spec };
-  if (k >= 0.999) return { ...b, spec };
-  return {
-    ...base,
-    spec,
-    light: mixLight(a.light, b.light, k),
-    lightAt: { x: lerp(a.lightAt.x, b.lightAt.x, k), y: lerp(a.lightAt.y, b.lightAt.y, k) },
-    lightAmt: lerp(a.lightAmt, b.lightAmt, k),
-  };
-}
+type MokoPlacement = { x: number; y: number; size: number };
 
 // ── The steps of the journey ──────────────────────────────────────────────────
 
@@ -298,7 +84,7 @@ interface Step {
 
 const steps: Step[] = [...document.querySelectorAll<HTMLElement>(".step")].map((el) => ({
   el,
-  scene: (el.dataset.scene ?? "real") as SceneName,
+  scene: (el.dataset.scene ?? "forest") as SceneName,
   mood: (el.dataset.mood ?? "idle") as BotStateName,
   kind: el.classList.contains("hero") ? "hero" : el.hasAttribute("data-away") ? "away" : "feature",
   center: 0,
@@ -433,37 +219,30 @@ function idleLife(now: number) {
   else engine.greet();
 }
 
-// ── The demo's sky ────────────────────────────────────────────────────────────
-
-// At "Try it", the sky follows the demo island's mood, as Moko's wallpaper
-// does on a desktop: golden while he waits for an OK, a storm on an error, a
-// sunset when a task is done, the visitor's own sky the rest of the time.
-
+// The demo changes the woodland when its mood settles.
 const tryStep = steps.find((s) => s.el.id === "try");
-/** A mood must hold this long before the sky changes (the wallpaper waits as long). */
 const DEMO_SETTLE_MS = 1500;
-const DEMO_FADE_MS = 1600;
-let demoFade: { from: SceneName; at: number } = { from: "real", at: -Infinity };
+const DEMO_FADE_MS = 1050;
+let demoFade: { from: SceneName; at: number } = { from: "golden", at: -Infinity };
 
-/** The sky the wallpaper would show for `m`: the visitor's own when it's what an idle Moko gets. */
-function demoScene(m: BotStateName): SceneName {
-  const hour = pageNow().getHours();
-  const theme = defaultTheme(m, sky.phase, hour);
-  if (theme === defaultTheme("idle", sky.phase, hour) || !(theme in JOURNEY)) return "real";
-  return theme as SceneName;
+function demoScene(mood: BotStateName): SceneName {
+  if (mood === "error" || mood === "ratelimit") return "mycelium";
+  if (mood === "sleeping") return "midnight";
+  if (mood === "working" || mood === "thinking" || mood === "searching") return "forest";
+  return "golden";
 }
 
 function setDemoScene(next: SceneName) {
   if (!tryStep || tryStep.scene === next) return;
   const now = performance.now();
   const fading = now - demoFade.at < DEMO_FADE_MS;
-  // Mid-fade, the new sky starts from whichever one shows the most.
+  // Mid-fade, the new woodland scene starts from whichever one shows the most.
   const from = fading && now - demoFade.at < DEMO_FADE_MS / 2 ? demoFade.from : tryStep.scene;
   demoFade = { from, at: still ? -Infinity : now };
   tryStep.scene = next;
 }
 
-/** Settled at the demo, a new sky fades in over the one before. */
+/** Settled at the demo, a new woodland scene fades in over the one before. */
 function demoView(st: ScrollState, now: number): StageView {
   const { view } = st;
   if (!tryStep || st.step !== tryStep || view.a !== view.b) return view;
@@ -478,9 +257,9 @@ let running = false;
 let raf = 0;
 let last = performance.now();
 let lastDraw = 0;
-let sentView: StageView = { a: "real", b: "real", k: 0 };
-/** How far the sky has spun into space while he is dizzy (0…1). */
-let dizzySky = 0;
+let sentView: StageView = { a: "forest", b: "forest", k: 0 };
+/** How far the forest has faded into night while he is dizzy (0…1). */
+let dizzyScene = 0;
 let pokeShown = true;
 
 // The page's y grows downwards; Moko's lookY points up (above 0, he looks up).
@@ -521,17 +300,19 @@ function frame(now: number) {
     engine.setState(mood);
     engine.triggerEmote("happy");
   }
-  dizzySky = clamp(dizzySky + (dizzyUntil ? dt / 0.7 : -dt / 1.2), 0, 1);
+  dizzyScene = clamp(dizzyScene + (dizzyUntil ? dt / 0.7 : -dt / 1.2), 0, 1);
   let view = demoView(st, now);
-  if (dizzySky > 0.001) {
+  if (!still && dizzyScene > 0.001) {
     const here = (view.k < 0.5 ? view.a : view.b) as SceneName;
-    if (here !== "space") view = { a: here, b: "space", k: smooth(0, 1, dizzySky) };
+    if (here !== "midnight") view = { a: here, b: "midnight", k: smooth(0, 1, dizzyScene) };
   }
-  if (view.a !== sentView.a || view.b !== sentView.b || Math.abs(view.k - sentView.k) > 0.002) {
-    sentView = view;
-    send({ type: "view", view });
-    setTone(lerp(brights[view.a as SceneName], brights[view.b as SceneName], view.a === view.b ? 0 : view.k));
+  if (still) {
+    const scene = view.k < .5 ? view.a : view.b;
+    view = { a: scene, b: scene, k: 0 };
   }
+  sentView = view;
+  forest.draw(view, !still);
+  setTone(view);
   if (soundOn) ambient.setScene(ambientScene(view));
 
   const W = mokoCanvas.width;
@@ -553,7 +334,14 @@ function frame(now: number) {
 
   mokoCtx.setTransform(1, 0, 0, 1, 0, 0);
   mokoCtx.clearRect(0, 0, W, H);
-  if (visible) painter.draw(mokoCtx, blendFrame(view, place), t, still, engine);
+  if (visible) {
+    const box = body / .66;
+    const sx = W / cw;
+    const sy = H / ch;
+    mokoCtx.setTransform(sx, 0, 0, sy, (cx - box / 2) * sx, (cy - box / 2) * sy);
+    engine.particleOverhang = 0;
+    engine.draw(mokoCtx, box, box);
+  }
 
   if (visible !== pokeShown) {
     pokeShown = visible;
@@ -571,7 +359,7 @@ function frame(now: number) {
 function setRunning(on: boolean) {
   if (on === running) return;
   running = on;
-  send({ type: "run", running: on });
+  if (!on) forest.stopMotion();
   if (on && !raf) {
     last = performance.now();
     raf = requestAnimationFrame(frame);
@@ -596,7 +384,6 @@ function resize() {
   if (key === sized) return;
   sized = key;
   sizeMoko();
-  send({ type: "size", ...skyPixels(w, h) });
 }
 
 let resizeTimer = 0;
@@ -608,42 +395,22 @@ const watchSizes = new ResizeObserver(onResize);
 for (const el of [stageEl, journey, $(".hero-copy")]) watchSizes.observe(el);
 void document.fonts?.ready.then(() => measure());
 
-// The real sky moves: every few minutes, the hero's sky follows the sun.
-setInterval(() => {
-  const next = computeSky(pageNow());
-  if (JSON.stringify(next.specs) === JSON.stringify(sky.specs)) return;
-  sky = next;
-  applyTone();
-  makeFrames();
-  send({ type: "scenes", scenes: { ...sky.specs } });
-}, 5 * 60_000);
+motion.addEventListener("change", () => {
+  still = motion.matches;
+  if (still) forest.stopMotion();
+});
 
 // ── Screenshots ───────────────────────────────────────────────────────────────
 
-// The screenshots in site/shots/ (built in when they exist). A missing one
-// keeps its frame's little drawn island instead, and is never requested.
-const shots = import.meta.glob("./shots/*.{png,jpg,jpeg,webp,avif}", {
-  eager: true,
-  query: "?url",
-  import: "default",
-}) as Record<string, string>;
-const shotUrl = new Map(Object.entries(shots).map(([path, url]) => [path.replace(/^.*\/|\.\w+$/g, ""), url]));
-
-for (const img of document.querySelectorAll<HTMLImageElement>("img[data-shot]")) {
+// Leave the drawn island placeholder in place if a screenshot fails to load.
+for (const img of document.querySelectorAll<HTMLImageElement>(".shot img")) {
   const figure = img.closest<HTMLElement>(".shot")!;
-  const url = shotUrl.get(img.dataset.shot ?? "");
   const empty = () => {
     figure.classList.add("empty");
     figure.setAttribute("role", "img");
     figure.setAttribute("aria-label", img.alt);
   };
-  if (!url) {
-    img.removeAttribute("src");
-    empty();
-    continue;
-  }
   const loaded = () => img.classList.add("loaded");
-  if (img.getAttribute("src") !== url) img.src = url;
   if (img.complete && img.naturalWidth > 0) loaded();
   else {
     img.addEventListener("load", loaded, { once: true });
@@ -656,7 +423,7 @@ for (const img of document.querySelectorAll<HTMLImageElement>("img[data-shot]"))
 const demo = $(".demo");
 const demoBox = $(".demo-box");
 const demoFrame = $<HTMLIFrameElement>(".demo-frame");
-// Without its backdrop: the island sits on the page's sky, which follows its mood.
+// The island sits directly over the woodland scene.
 const DEMO_URL = `${import.meta.env.DEV ? "/demo.html" : "./demo.html"}?bg=transparent`;
 
 new ResizeObserver(() => {
@@ -719,7 +486,7 @@ window.addEventListener("message", (e) => {
 
 // ── Sound ─────────────────────────────────────────────────────────────────────
 
-// One switch: a calm bed that follows the sky on screen (ambient.ts), with
+// One switch for the woodland ambience and
 // Moko's own sounds on top — his on this page (pokes, his greeting) and the
 // island's in the demo. Off until the visitor turns it on.
 
@@ -730,11 +497,12 @@ Sound.setEnabled(false);
 // The top of the app's slider: here his sounds sit on the bed, not on silence.
 Sound.setVolume(0.2);
 
-/** The scene's sound: the visitor's own sky's when the real one is on screen. */
+const SOUND_SCENES: Record<SceneName, AmbientScene> = {
+  dawn: "sunset", forest: "clear", mycelium: "cloudy", golden: "golden", midnight: "night",
+};
+
 function ambientScene(view: StageView): AmbientScene {
-  const name = view.k < 0.5 ? view.a : view.b;
-  if (name !== "real") return name as AmbientScene;
-  return defaultTheme("idle", sky.phase, pageNow().getHours()) as AmbientScene;
+  return SOUND_SCENES[view.k < .5 ? view.a : view.b];
 }
 
 function tellDemoSound() {
@@ -764,7 +532,7 @@ soundButton.addEventListener("click", () => setSound(!soundOn));
 // He sleeps until the pointer comes near, watches it, and nods off again
 // once it has been still for a while. Drawn only while the footer is in view.
 function footerMoko(canvas: HTMLCanvasElement) {
-  const napper = new BotEngine();
+  const napper = new BotEngine(true);
   napper.setState("sleeping", true);
   const ctx = canvas.getContext("2d")!;
   const S = 100;
@@ -836,7 +604,7 @@ if (napCanvas) footerMoko(napCanvas);
 // The header's mark, and the setup's last screen under "Give Moko a star":
 // every star lit, his eyes open (src/hub/constellation.ts, as in the app).
 document.querySelector(".brand-mark")?.append(mokoMark(28));
-document.querySelector(".star-sky")?.append(
+document.querySelector(".star-moko")?.append(
   constellation(260, 210, { done: [true, true, true, true, true, true, true], current: -1, big: true }),
 );
 
@@ -848,7 +616,9 @@ sentView = initial.view;
 mood = initial.mood;
 activeStep = initial.step;
 engine.setState(mood, true);
-startStage(initial.view);
+forest.draw(initial.view, !still);
+setTone(initial.view);
+mokoCanvas.classList.add("on");
+$(".forest-note").classList.add("on");
+if (!still) setTimeout(() => engine.greet(), 500);
 updateRunning();
-// Should the sky be slow to come, Moko doesn't wait for it.
-setTimeout(() => mokoCanvas.classList.add("on"), 2500);

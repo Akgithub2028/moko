@@ -1,16 +1,14 @@
 // The dock's bar in a plain browser (`npx vite`, /dev/dock-preview.html), fed
 // made-up apps, agents and music. Nothing reaches Rust. The apps' icons are
 // plain squares drawn here: no app's real icon. With ?shot, the first one alone
-// at the bottom of a golden sky, 1100×688, the website's picture
+// at the bottom of the golden woodland, 1100×688, the website's picture
 // (site/shots/dock.jpg, taken at 1.25× for its 1376×860).
 
 import "../src/dock/dock.css";
 import { buildDockBar } from "../src/dock/bar";
 import type { CrewMate, DockApp, DockPlaying, DockSnapshot, DockState, SystemIcons } from "../src/core/dock";
 import { isLanguage, setLanguage } from "../src/i18n/i18n";
-import { DEFAULT_WALLPAPER } from "../src/sky/prefs";
-import { sampleSky, sceneSpec } from "../src/sky/scenes";
-import { SkyRenderer } from "../src/sky/render";
+import woodland from "../Moko_Landing_Scene_Kit/scenes/04_golden_demo/04_golden_demo_frame_01.png?url";
 
 const params = new URLSearchParams(location.search);
 const SHOT = params.has("shot");
@@ -92,14 +90,11 @@ const root = document.getElementById("cases")!;
 if (SHOT) {
   document.body.style.cssText = "margin:0;padding:0;overflow:hidden";
   document.querySelector("h1")!.remove();
-  const sky = document.createElement("canvas");
-  sky.width = 1376;
-  sky.height = 860;
-  sky.style.cssText = "position:fixed;left:0;top:0;width:1100px;height:688px";
-  document.body.prepend(sky);
-  const spec = sceneSpec(new Date(), "working", DEFAULT_WALLPAPER, { choice: { theme: "golden", phase: "golden" }, sky: sampleSky("golden") });
-  spec.seed = 3;
-  new SkyRenderer().render(sky.getContext("2d")!, spec, 40_000, { still: true });
+  const backdrop = document.createElement("img");
+  backdrop.alt = "";
+  backdrop.src = woodland;
+  backdrop.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%";
+  document.body.prepend(backdrop);
   root.style.cssText = "position:fixed;left:0;right:0;bottom:0";
   cases.splice(1);
 }

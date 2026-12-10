@@ -1,5 +1,5 @@
 // Moko on the desktop — the pure logic, port of
-// Coucou's Mac app and of the life cycle in
+// the upstream Mac app and of the life cycle in
 // DesktopCloudController (DesktopCloud.swift). No DOM, no Tauri: the island
 // wires it up in src/island/desktop.ts, the desktop window draws him in
 // src/desktop/main.ts, and Rust owns the window (src-tauri/src/desktop.rs).

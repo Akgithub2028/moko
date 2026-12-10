@@ -1,23 +1,13 @@
 <div align="center">
 
-<img src="src-tauri/icons/icon.png" width="104" alt="Moko, a small white cloud with round eyes and a smile">
-
 # Moko
 
-**A little cloud at the top of your screen. It watches your AI coding agents, asks before anything runs, and looks after the small things of your day.**
+**A little orange mushroom at the top of your screen. It watches your AI coding agents, asks before anything runs, and looks after the small things of your day.**
 
-[![Release](https://img.shields.io/github/v/release/Akgithub2028/moko?color=7FB4EA&label=release)](https://github.com/Akgithub2028/moko/releases/latest)
-[![CI](https://github.com/Akgithub2028/moko/actions/workflows/ci.yml/badge.svg)](https://github.com/Akgithub2028/moko/actions/workflows/ci.yml)
-![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
-![Linux](https://img.shields.io/badge/Linux-AppImage%20%7C%20deb%20%7C%20rpm-FCC624?logo=linux&logoColor=black)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-
-**[Website](https://Akgithub2028.github.io/moko/)** ·
-**[Try it in your browser](https://Akgithub2028.github.io/moko/#try)** ·
+**[Website](https://akgithub2028.github.io/moko/)** ·
+**[Try it in your browser](https://akgithub2028.github.io/moko/#try)** ·
 **[Download](https://github.com/Akgithub2028/moko/releases/latest)** ·
 **[Changelog](CHANGELOG.md)**
-
-<img src="docs/banner.png" width="760" alt="Moko in five moods: waiting for your OK, thinking, at rest, done, and asking a question">
 
 </div>
 
@@ -65,31 +55,13 @@ no account, and can run entirely on your own computer.
 
 ## See it
 
-<table>
-<tr>
-<td width="50%"><img src="docs/media/island-session.jpg" alt="A Claude Code session in the island: the steps it runs and the files it edits, with +/- line counts"></td>
-<td width="50%"><img src="docs/media/island-approval.jpg" alt="A permission request in the island, with Deny and Allow"></td>
-</tr>
-<tr>
-<td><b>Your agents, live.</b> Every step a session reads, edits and runs, with the diff one click away.</td>
-<td><b>Nothing runs without you.</b> Permission requests open the island with Deny and Allow.</td>
-</tr>
-<tr>
-<td><img src="docs/media/island-question.jpg" alt="A question from Claude Code with three options to pick from"></td>
-<td><img src="docs/media/island-finance.jpg" alt="The Finance pill: this month's spending against a budget, top categories"></td>
-</tr>
-<tr>
-<td><b>Answer from anywhere.</b> Claude Code's questions show their options right in the island.</td>
-<td><b>Your spending.</b> A Finance pill on two plain files you own, with « OK Moko, I spent 12 euros on lunch ».</td>
-</tr>
-</table>
+- **Your agents, live.** Every step a session reads, edits and runs, with the diff one click away.
+- **Nothing runs without you.** Permission requests open the island with Deny and Allow.
+- **Answer from anywhere.** Claude Code's questions show their options right in the island.
+- **Your spending.** A Finance pill on two plain files you own, with « OK Moko, I spent 12 euros on lunch ».
 
-<div align="center">
-<img src="site/shots/tools.jpg" width="760" alt="The Tools tab: timers with a small cloud raining into a glass, a Focus round, a reminder, and the shelf holding three dropped files">
-</div>
-
-The [website](https://Akgithub2028.github.io/moko/#try) runs the real island
-in demo mode, under a sky that follows Moko's mood. The app has the same demo:
+The [website](https://akgithub2028.github.io/moko/#try) runs the real island
+in demo mode, with forest ambience that follows Moko's mood. The app has the same demo:
 **Settings → General → Try demo mode**.
 
 ## Install
@@ -201,7 +173,7 @@ down, "Mic off", rain coming, the line of the song playing.
 ### Chat and integrations
 
 - **Chat** with Claude, OpenAI, Google AI, OpenRouter or a local model.
-- **Pills**, each with its own coloured mini cloud: GitHub, Vercel, Stripe,
+- **Pills**, each with its own coloured icon: GitHub, Vercel, Stripe,
   n8n, Resend, Notion, Cal.com, Gmail, Calendar, Spotify, YouTube Music,
   Finance, System (CPU, memory, disk, temperature) and Alerts (Grafana,
   Alertmanager, Uptime Kuma, Zabbix).
@@ -218,17 +190,6 @@ storm on errors, stars when he sleeps. Live on your desktop, behind your icons
 (it pauses when a window or a game covers it); a calm still picture on your
 lock screen.
 
-<table>
-<tr>
-<td><img src="docs/media/wallpaper-golden.jpg" alt="Golden hour over a sea of clouds, Moko at work"></td>
-<td><img src="docs/media/wallpaper-sunset.jpg" alt="Sunset, Moko happy that a task finished"></td>
-</tr>
-<tr>
-<td><img src="docs/media/wallpaper-night.jpg" alt="Night with the Milky Way and the moon, Moko asleep"></td>
-<td><img src="docs/media/wallpaper-space.jpg" alt="A nebula and a planet, Moko thinking"></td>
-</tr>
-</table>
-
 Or free photos from NASA (public domain) and Wikimedia Commons, credited. There
 is also a flip-clock screensaver. All of it is off until you turn it on, with
 one click to restore your own wallpaper and lock screen.
@@ -236,7 +197,7 @@ one click to restore your own wallpaper and lock screen.
 ### Games
 
 Five games for a break between two tasks: **chess**, **international
-draughts** and a **maze**, played against five clouds of Moko's family, each
+draughts** and a **maze**, played against five cloud rivals, each
 with his own face, sky and way of playing, plus the **Clouds** sliding puzzle
 and **Constellations**. They open in the Moko window or in a window of their
 own.
@@ -333,13 +294,13 @@ end with no framework. It uses no CPU while the island is hidden.
 
 | Path | What is there |
 |---|---|
-| `src/` | The front end. `cloud/` is the character, `island/` and `pill/` the island, `tools/`, `play/` (games), `sky/` (the sky renderer), `hub/` (the Moko window) |
+| `src/` | The front end. `moko/` is the mascot, `island/` and `pill/` the island, `tools/`, `play/` (games), `sky/` (the sky renderer), `hub/` (the Moko window) |
 | `src-tauri/` | The Rust backend: windows, the pipe, AI providers, pollers, dictation (`flow/`), notes, « OK Moko » (`voice/`), wallpaper |
 | `hook/` | `moko-hook`, the relay every agent's hooks call |
 | `extension/` | Moko for Chrome |
 | `src/i18n/` | Every interface string, in 10 languages |
-| `scripts/` | Generators for the icons and the sounds, and release packaging |
-| `site/` | The website, drawn with the real sky renderer |
+| `scripts/` | Icon syncing, sound generation, and release packaging |
+| `site/` | The woodland landing page |
 | `dev/` | Preview pages for development, not shipped |
 | `tests/` | The front end's tests |
 
@@ -365,7 +326,7 @@ npm run pack                         # installers into release/
 
 ```sh
 npm test && npx tsc --noEmit && cargo test --workspace   # all the tests
-npm run icons    # redraws the icons from scripts/gen-icons.mjs
+npm run icons    # copies the packaged icons from moko-assets/brand/
 npm run sounds   # re-synthesizes the 29 sounds from scripts/gen-sounds.mjs
 npm run site:dev # the website (site/); site:build writes site-dist/
 ```
@@ -377,6 +338,9 @@ Releases are built by GitHub Actions when a version tag is pushed
 (`.github/workflows/release.yml`). Versions follow
 [Semantic Versioning](https://semver.org), and every change is in the
 [changelog](CHANGELOG.md).
+
+Signed in-app updates use the repository secret `TAURI_SIGNING_PRIVATE_KEY`
+and the matching repository variable `TAURI_UPDATER_PUBLIC_KEY`.
 
 ## Contributing
 
@@ -395,17 +359,20 @@ Before you open a pull request:
 
 ## Credits
 
-Moko is a fork of [Coucou](https://github.com/Louis-CFM/coucou) by Louis Raillé,
-whose Windows and Linux app it builds on, under the MIT License. Coucou's name, its
-character Mochi, its icon and its sounds belong to their author and are not part of
-Moko; Moko's name, cloud character, icon and sounds are its own. Moko is not made or
-endorsed by Coucou's author.
+Moko is maintained by [Akgithub2028](https://github.com/Akgithub2028).
+See the [MIT license](LICENSE) for copyright and license notices.
 
 Speech recognition uses NVIDIA's Parakeet through
 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Weather comes from
 [Open-Meteo](https://open-meteo.com), lyrics from [lrclib.net](https://lrclib.net).
 Space photos come from NASA, other photos from Wikimedia Commons, each with its
 own credit.
+
+## Local mascot preview
+
+Run `npm run site:dev` and open `http://localhost:5180/dev/moko-preview.html`.
+The preview exercises all mascot states, parallel counts, event priority and
+your system's reduced-motion setting.
 
 ## License
 

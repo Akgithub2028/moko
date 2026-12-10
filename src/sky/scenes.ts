@@ -179,8 +179,8 @@ export function drawnMoon(theme: Theme, sky: RealSky, sunElevation: number): Sce
 
 /** Moko's place: on the lock screen he stays clear of the clock, lower down. */
 export function mokoPlacement(prefs: WallpaperPrefs, lockScreen: boolean): MokoPlacement {
-  if (!lockScreen) return { size: prefs.mokoSize, x: prefs.mokoX, y: prefs.mokoY };
-  return { size: Math.min(prefs.mokoSize, 0.2), x: prefs.mokoX, y: Math.max(prefs.mokoY, 0.7) };
+  if (!lockScreen) return { size: prefs.cielSize, x: prefs.cielX, y: prefs.cielY };
+  return { size: Math.min(prefs.cielSize, 0.2), x: prefs.cielX, y: Math.max(prefs.cielY, 0.7) };
 }
 
 /** A new sky every day; the clouds drift through the day from there. */

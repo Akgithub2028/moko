@@ -3,6 +3,8 @@
 // identically.
 
 import { h, svg, clear, dot } from "./dom";
+import { mokoPng } from "../moko/mascot";
+import type { MokoState } from "../moko/state";
 import { ICONS } from "./icons";
 import { Ticker } from "./ticker";
 import { State, type AgentTask } from "../core/state";
@@ -100,8 +102,9 @@ function btn(
 }
 
 /** AgentWho — coloured dot + task name + grey label. */
-function agentWho(task: AgentTask | null, label: string): HTMLElement {
+function agentWho(task: AgentTask | null, label: string, moko?: MokoState): HTMLElement {
   const row = h("div", { class: "who-row" });
+  if (moko) row.append(mokoPng(moko, 17));
   if (task) {
     row.append(dot(task.color, 8), h("span", { class: "n", text: task.name }));
   }
@@ -794,7 +797,7 @@ function buildApproval(actions: ViewActions): ViewHost {
         shownAt = performance.now();
       }
       clear(who);
-      who.append(agentWho(State.focusTask, t("needs permission")));
+      who.append(agentWho(State.focusTask, t("needs permission"), "needs-approval"));
       // The whole point of approving here rather than in the terminal: this line
       // is the command, the file path or the URL being authorised, not just the
       // name of the tool asking.
@@ -859,7 +862,7 @@ function buildQuestion(actions: ViewActions): ViewHost {
 
       // A question that arrived as a notification has nothing to pick from.
       if (!questions) {
-        who.append(agentWho(State.focusTask, t("is asking a question")));
+        who.append(agentWho(State.focusTask, t("is asking a question"), "waiting-for-input"));
         const task = State.focusTask;
         title.textContent = (task && lastTextStep(task.steps)) ?? t("Claude needs an answer.");
         if (rowKey !== "terminal") {
@@ -880,7 +883,7 @@ function buildQuestion(actions: ViewActions): ViewHost {
       const asking = questions.length > 1
         ? t("is asking ({index} of {total})", { index: index + 1, total: questions.length })
         : t("is asking");
-      who.append(agentWho(State.focusTask, asking));
+      who.append(agentWho(State.focusTask, asking, "waiting-for-input"));
       title.textContent = q.question;
       title.title = q.question;
 
@@ -939,7 +942,7 @@ function buildError(actions: ViewActions): ViewHost {
       clear(who);
       // agentWho already shows an agent's name: its label is just the kind.
       const whoLabel = task?.source === "n8n" ? "n8n" : task?.source === "agent" ? t("Agent") : "Claude Code";
-      who.append(agentWho(task, whoLabel));
+      who.append(agentWho(task, whoLabel, "error"));
       title.textContent = task?.source === "n8n" ? t("Workflow stopped.") : t("Session stopped on an error.");
       detail.textContent = (task && lastTextStep(task.steps)) ?? t("No detail available.");
     },
@@ -962,7 +965,7 @@ function buildFinished(actions: ViewActions): ViewHost {
     sync() {
       clear(who);
       const agent = State.focusTask?.source === "agent";
-      who.append(agentWho(State.focusTask, agent ? t("finished") : t("Claude Code finished")));
+      who.append(agentWho(State.focusTask, agent ? t("finished") : t("Claude Code finished"), "completed"));
       // The final message, else the last step that is not a diff (FinishedView).
       const task = State.focusTask;
       title.textContent = task?.finalLine || (task && lastTextStep(task.steps)) || t("Session finished");

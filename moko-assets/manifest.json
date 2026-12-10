@@ -1,0 +1,195 @@
+{
+  "name": "Moko",
+  "version": "1.0",
+  "states": {
+    "idle": {
+      "label": "Idle",
+      "color": "#87919C",
+      "svg": "states/svg/idle.svg",
+      "png": {
+        "32": "states/png/32/idle.png",
+        "64": "states/png/64/idle.png",
+        "128": "states/png/128/idle.png",
+        "256": "states/png/256/idle.png"
+      },
+      "animation": "animations/idle.webp"
+    },
+    "working": {
+      "label": "Working",
+      "color": "#4389E8",
+      "svg": "states/svg/working.svg",
+      "png": {
+        "32": "states/png/32/working.png",
+        "64": "states/png/64/working.png",
+        "128": "states/png/128/working.png",
+        "256": "states/png/256/working.png"
+      },
+      "animation": "animations/working.webp"
+    },
+    "needs-approval": {
+      "label": "Needs approval",
+      "color": "#E99A18",
+      "svg": "states/svg/needs-approval.svg",
+      "png": {
+        "32": "states/png/32/needs-approval.png",
+        "64": "states/png/64/needs-approval.png",
+        "128": "states/png/128/needs-approval.png",
+        "256": "states/png/256/needs-approval.png"
+      },
+      "animation": "animations/needs-approval.webp"
+    },
+    "completed": {
+      "label": "Completed",
+      "color": "#28A766",
+      "svg": "states/svg/completed.svg",
+      "png": {
+        "32": "states/png/32/completed.png",
+        "64": "states/png/64/completed.png",
+        "128": "states/png/128/completed.png",
+        "256": "states/png/256/completed.png"
+      },
+      "animation": "animations/completed.webp"
+    },
+    "error": {
+      "label": "Error",
+      "color": "#EC554C",
+      "svg": "states/svg/error.svg",
+      "png": {
+        "32": "states/png/32/error.png",
+        "64": "states/png/64/error.png",
+        "128": "states/png/128/error.png",
+        "256": "states/png/256/error.png"
+      },
+      "animation": null
+    },
+    "multiple-agents": {
+      "label": "Multiple agents",
+      "color": "#4389E8",
+      "svg": "states/svg/multiple-agents.svg",
+      "png": {
+        "32": "states/png/32/multiple-agents.png",
+        "64": "states/png/64/multiple-agents.png",
+        "128": "states/png/128/multiple-agents.png",
+        "256": "states/png/256/multiple-agents.png"
+      },
+      "animation": null
+    },
+    "on-hold": {
+      "label": "On hold",
+      "color": "#8E75CE",
+      "svg": "states/svg/on-hold.svg",
+      "png": {
+        "32": "states/png/32/on-hold.png",
+        "64": "states/png/64/on-hold.png",
+        "128": "states/png/128/on-hold.png",
+        "256": "states/png/256/on-hold.png"
+      },
+      "animation": "animations/on-hold.webp"
+    },
+    "waiting-for-input": {
+      "label": "Waiting for input",
+      "color": "#E99A18",
+      "svg": "states/svg/waiting-for-input.svg",
+      "png": {
+        "32": "states/png/32/waiting-for-input.png",
+        "64": "states/png/64/waiting-for-input.png",
+        "128": "states/png/128/waiting-for-input.png",
+        "256": "states/png/256/waiting-for-input.png"
+      },
+      "animation": "animations/waiting-for-input.webp"
+    },
+    "disconnected": {
+      "label": "Disconnected",
+      "color": "#87919C",
+      "svg": "states/svg/disconnected.svg",
+      "png": {
+        "32": "states/png/32/disconnected.png",
+        "64": "states/png/64/disconnected.png",
+        "128": "states/png/128/disconnected.png",
+        "256": "states/png/256/disconnected.png"
+      },
+      "animation": null
+    },
+    "rate-limited": {
+      "label": "Rate limited",
+      "color": "#E99A18",
+      "svg": "states/svg/rate-limited.svg",
+      "png": {
+        "32": "states/png/32/rate-limited.png",
+        "64": "states/png/64/rate-limited.png",
+        "128": "states/png/128/rate-limited.png",
+        "256": "states/png/256/rate-limited.png"
+      },
+      "animation": null
+    },
+    "starting": {
+      "label": "Starting",
+      "color": "#4389E8",
+      "svg": "states/svg/starting.svg",
+      "png": {
+        "32": "states/png/32/starting.png",
+        "64": "states/png/64/starting.png",
+        "128": "states/png/128/starting.png",
+        "256": "states/png/256/starting.png"
+      },
+      "animation": "animations/starting.webp"
+    },
+    "cancelled": {
+      "label": "Cancelled",
+      "color": "#87919C",
+      "svg": "states/svg/cancelled.svg",
+      "png": {
+        "32": "states/png/32/cancelled.png",
+        "64": "states/png/64/cancelled.png",
+        "128": "states/png/128/cancelled.png",
+        "256": "states/png/256/cancelled.png"
+      },
+      "animation": null
+    },
+    "queued": {
+      "label": "Queued",
+      "color": "#8E75CE",
+      "svg": "states/svg/queued.svg",
+      "png": {
+        "32": "states/png/32/queued.png",
+        "64": "states/png/64/queued.png",
+        "128": "states/png/128/queued.png",
+        "256": "states/png/256/queued.png"
+      },
+      "animation": null
+    },
+    "neutral": {
+      "label": "Moko",
+      "color": "#87919C",
+      "svg": "states/svg/neutral.svg",
+      "png": {
+        "32": "states/png/32/neutral.png",
+        "64": "states/png/64/neutral.png",
+        "128": "states/png/128/neutral.png",
+        "256": "states/png/256/neutral.png"
+      },
+      "animation": null
+    }
+  },
+  "events": {
+    "SessionStart": "starting",
+    "UserPromptSubmit": "working",
+    "PreToolUse": "working",
+    "PostToolUse": "working",
+    "PostToolUseFailure": "error",
+    "SubagentStart": "working",
+    "SubagentStop": "working",
+    "PreCompact": "working",
+    "PermissionRequest": "needs-approval",
+    "Stop": "completed",
+    "StopFailure": "error",
+    "Interrupt": "cancelled",
+    "SessionEnd": "disconnected"
+  },
+  "notificationTypes": {
+    "permission_prompt": "needs-approval",
+    "idle_prompt": "waiting-for-input",
+    "elicitation_dialog": "waiting-for-input",
+    "rate_limit": "rate-limited"
+  }
+}

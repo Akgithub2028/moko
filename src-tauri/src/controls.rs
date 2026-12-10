@@ -368,6 +368,11 @@ pub fn for_brain(input: &serde_json::Value) -> (String, bool) {
 // ── Windows ───────────────────────────────────────────────────────────────────
 
 #[cfg(windows)]
+pub(crate) fn taskbar_dark() -> Option<bool> {
+    platform::taskbar_dark()
+}
+
+#[cfg(windows)]
 mod platform {
     use windows::core::{s, w, BSTR, GUID, HSTRING, PCSTR, PCWSTR};
     use windows::Devices::Radios::{Radio, RadioAccessStatus, RadioKind, RadioState};
@@ -804,10 +809,18 @@ mod platform {
     const PERSONALIZE: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize");
 
     pub fn dark() -> Option<bool> {
+        dark_theme(w!("AppsUseLightTheme"))
+    }
+
+    pub(super) fn taskbar_dark() -> Option<bool> {
+        dark_theme(w!("SystemUsesLightTheme"))
+    }
+
+    fn dark_theme(name: PCWSTR) -> Option<bool> {
         let mut value = 0u32;
         let mut size = std::mem::size_of::<u32>() as u32;
         let read = unsafe {
-            RegGetValueW(HKEY_CURRENT_USER, PERSONALIZE, w!("AppsUseLightTheme"), RRF_RT_REG_DWORD, None, Some(&mut value as *mut u32 as _), Some(&mut size))
+            RegGetValueW(HKEY_CURRENT_USER, PERSONALIZE, name, RRF_RT_REG_DWORD, None, Some(&mut value as *mut u32 as _), Some(&mut size))
         };
         read.is_ok().then_some(value == 0)
     }
@@ -1263,9 +1276,9 @@ mod platform {
             assert_eq!(super::wp_volume("Volume: 0.84\n"), Some((0.84, false)));
             assert_eq!(super::wp_volume("Volume: 1.30 [MUTED]\n"), Some((1.0, true)));
             assert_eq!(super::wp_volume("nothing"), None);
-            let status = "PipeWire 'pipewire-0' [1.0.5, jean@pc, cookie:1]
+            let status = "PipeWire 'pipewire-0' [1.0.5, user@pc, cookie:1]
  └─ Clients:
-        32. pipewire                            [1.0.5, jean@pc, pid:7355]
+        32. pipewire                            [1.0.5, user@pc, pid:7355]
 
 Audio
  ├─ Devices:

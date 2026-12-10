@@ -666,7 +666,7 @@ dependencies = [
 
 [[package]]
 name = "moko"
-version = "0.5.2"
+version = "0.1.0"
 dependencies = [
  "arboard",
  "async-imap",
@@ -707,7 +707,7 @@ dependencies = [
 
 [[package]]
 name = "moko-hook"
-version = "0.5.2"
+version = "0.1.0"
 dependencies = [
  "libc",
  "serde_json",

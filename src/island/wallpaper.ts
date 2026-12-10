@@ -346,7 +346,7 @@ export class WallpaperController {
       photoPath,
       lat: this.prefs.lat,
       lon: this.prefs.lon,
-      moko: { size: this.prefs.mokoSize, x: this.prefs.mokoX, y: this.prefs.mokoY },
+      moko: { size: this.prefs.cielSize, x: this.prefs.cielX, y: this.prefs.cielY },
     };
     const key = JSON.stringify(scene);
     if (key === this.liveKey) return;

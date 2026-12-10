@@ -1,8 +1,8 @@
-// Moko, the little cloud, drawn in Canvas 2D. The engine (states, tweens,
-// easings, particles, the eyes on a sphere that follow the pointer) comes from
-// Coucou's BotEngine; the character is Moko's own: a puffy white-and-sky body
-// (shape.ts), round eyes with a glint, and a small mouth that follows the mood.
+// Canvas animation for Moko and the game characters. The engine manages
+// poses, easing, particles, pointer-following eyes, and expressions.
 
+import { paintMoko, paintReactiveMoko, mokoCanvasImage } from "../moko/canvas";
+import { mokoMood } from "../moko/state";
 import { Ease, lerp, type EaseFn } from "../core/anim";
 import { Sound } from "../core/sound";
 import type { BotEmoteName, BotStateName } from "../core/layout";
@@ -193,6 +193,16 @@ export function danceTransform(seconds: number, level: number, R: number) {
 // ── Engine ────────────────────────────────────────────────────────────────────
 
 export class BotEngine {
+  private readonly mushroom: boolean;
+
+  constructor(mushroom = false) {
+    this.mushroom = mushroom;
+    if (mushroom) {
+      mokoCanvasImage("idle");
+      mokoCanvasImage("neutral");
+    }
+  }
+
   isMini = false;
   /** Solid body colour for mini bots / integration pills (null = Moko gradient). */
   bodyColor: RGB | null = null;
@@ -828,6 +838,26 @@ export class BotEngine {
     const ry = R * 0.88;
     const cx = W / 2 + this.ox * R;
     const cy = H / 2 + this.particleOverhang / 2 + this.oy * R + R * 0.06;
+    if (this.mushroom) {
+      const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      x.save();
+      x.translate(still ? W / 2 : cx, still ? H / 2 + this.particleOverhang / 2 : cy);
+      if (!still) {
+        x.rotate(this.tilt);
+        x.scale(this.sx, this.sy);
+      }
+      const state = this.state === "idle" && !still ? "neutral" : mokoMood(this.state);
+      const size = R * 2.62;
+      const painted = still ? paintMoko(x, state, size) : paintReactiveMoko(x, state, size, {
+        gazeX: this.yaw, gazeY: -this.pitch, open: this.open, expression: this.currentEye(),
+      });
+      x.restore();
+      if (painted) {
+        if (!still) this.drawParticles(x, R, cx, cy);
+        return;
+      }
+    }
+
 
     x.save();
     this.drawHandsBehind(x, R, rx, ry, cx, cy);

@@ -5,18 +5,6 @@ name: Website
 # settings, with "GitHub Actions" as the source.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "site/**"
-      # The demo (demo.html) runs the whole island: any of src/ can change it.
-      - "src/**"
-      - "sounds/**"
-      - "demo.html"
-      - "vite.site.config.ts"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:

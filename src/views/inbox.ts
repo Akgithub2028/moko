@@ -9,6 +9,7 @@ import { State } from "../core/state";
 import type { MokoNotification } from "../core/notifications";
 import { t, tl } from "../i18n/i18n";
 import { h } from "./dom";
+import { mokoPng } from "../moko/mascot";
 import type { ViewActions, ViewHost } from "./views";
 
 /** Open or dismiss: it leaves the list, and Rust does the rest. */
@@ -21,7 +22,9 @@ export function settle(id: string, action: string) {
 export function noteIcon(n: MokoNotification, size: number): HTMLElement {
   const box = h("span", { class: "note-icon" });
   box.style.width = box.style.height = `${size}px`;
-  if (n.icon) {
+  if (n.source === "moko") {
+    box.append(mokoPng("neutral", size));
+  } else if (n.icon) {
     const img = h("img", { src: n.icon, alt: "", draggable: "false" });
     box.append(img);
   } else {

@@ -133,7 +133,7 @@ function badge(x: Ctx, left: number, top: number, w: number, label: string, valu
 
 /** A still Moko, drawn by the same engine as the island's. */
 function drawCloud(x: Ctx, cx: number, top: number, size: number) {
-  const engine = new BotEngine();
+  const engine = new BotEngine(true);
   engine.setState("idle", true);
   engine.update(1 / 60);
   x.save();

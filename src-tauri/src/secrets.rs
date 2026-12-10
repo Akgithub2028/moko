@@ -3,7 +3,7 @@
 
 use keyring::Entry;
 
-const SERVICE: &str = "io.github.Akgithub2028.moko";
+const SERVICE: &str = "io.github.akgithub2028.moko";
 
 /// Every key Moko may store. Anything outside this list is refused.
 pub const KNOWN_KEYS: &[&str] = &[

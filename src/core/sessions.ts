@@ -8,6 +8,8 @@
 // Nothing here is saved: the list is what is running now, and a session that
 // ends, or says nothing for a few hours, leaves it.
 
+import type { MokoState } from "../moko/state";
+
 export type SessionPhase = "asking" | "working" | "done" | "error" | "idle";
 
 export interface AgentSession {
@@ -31,6 +33,9 @@ export interface AgentSession {
   since: number;
   /** Its last event. */
   seen: number;
+  moko?: MokoState;
+  mokoSince?: number;
+  lastNotice?: { key: string; at: number };
 }
 
 export interface SessionEvent {
@@ -48,6 +53,8 @@ export interface SessionEvent {
   /** Stop: the agent's last words, on one line. */
   final?: string | null;
   now: number;
+  moko?: MokoState;
+  notice?: string;
 }
 
 /** A session as the list shows it. */
@@ -91,26 +98,58 @@ export function phaseAfter(event: string): AgentSession["phase"] | null {
   return null;
 }
 
+export function sessionKey(pillId: string, sessionId: string): string {
+  return `${pillId}:${sessionId}`;
+}
+
 export class SessionStore {
   list: AgentSession[] = [];
 
+  isRepeatedNotice(key: string, notice: string, now: number): boolean {
+    const previous = this.list.find((session) => session.key === key)?.lastNotice;
+    return previous?.key === notice && now - previous.at < 5000;
+  }
+
+  resume(key: string): void {
+    const session = this.list.find((row) => row.key === key);
+    if (session?.moko === "needs-approval" || session?.moko === "waiting-for-input") {
+      session.moko = "working";
+      session.mokoSince = Date.now();
+    }
+  }
+
   /** One hook event, once the pill has been updated for it. */
   observe(e: SessionEvent): void {
-    const key = `${e.pillId}:${e.sessionId}`;
+    const key = sessionKey(e.pillId, e.sessionId);
     const at = this.list.findIndex((s) => s.key === key);
     if (e.event === "SessionEnd") {
-      if (at >= 0) this.list.splice(at, 1);
+      const session = this.list[at];
+      if (session && e.moko === "disconnected") {
+        session.phase = "idle";
+        session.moko = "disconnected";
+        session.mokoSince = session.seen = e.now;
+        session.lastNotice = undefined;
+        this.prune(e.now);
+      } else if (at >= 0) {
+        this.list.splice(at, 1);
+      }
       return;
     }
     let session = at >= 0 ? this.list[at] : null;
     if (!session) {
-      if (!OPENS.has(e.event)) return;
+      if (!OPENS.has(e.event) && !e.moko) return;
       session = {
         key, pillId: e.pillId, sessionId: e.sessionId, agent: e.agent, color: e.color,
         project: e.project, cwd: e.cwd, title: "", line: "", phase: "idle", since: e.now, seen: e.now,
       };
       this.list.push(session);
     }
+    if (e.moko && e.moko !== session.moko) {
+      session.moko = e.moko;
+      session.mokoSince = e.now;
+    }
+    if (e.notice) session.lastNotice = { key: e.notice, at: e.now };
+    else if (e.event === "UserPromptSubmit" || e.event === "SessionStart") session.lastNotice = undefined;
     session.seen = e.now;
     session.agent = e.agent;
     session.color = e.color;
@@ -140,7 +179,11 @@ export class SessionStore {
   prune(now: number): void {
     this.list = this.list.filter((s) => now - s.seen < STALE_MS);
     if (this.list.length > MAX_SESSIONS) {
-      this.list = [...this.list].sort((a, b) => b.seen - a.seen).slice(0, MAX_SESSIONS);
+      const active = this.list.filter((s) => s.phase === "working" || s.moko === "starting" ||
+        s.moko === "waiting-for-input" || s.moko === "needs-approval");
+      const activeSet = new Set(active);
+      const recent = this.list.filter((s) => !activeSet.has(s)).sort((a, b) => b.seen - a.seen);
+      this.list = [...active, ...recent.slice(0, Math.max(0, MAX_SESSIONS - active.length))];
     }
   }
 
@@ -155,7 +198,7 @@ export class SessionStore {
    */
   rows(waiting: { pillId: string; sessionId: string } | null, now: number): SessionRow[] {
     return this.list
-      .filter((s) => now - s.seen < STALE_MS)
+      .filter((s) => s.moko !== "disconnected" && now - s.seen < STALE_MS)
       .map((s): SessionRow => ({
         ...s,
         phase: waiting && waiting.pillId === s.pillId && waiting.sessionId === s.sessionId ? "asking" : s.phase,

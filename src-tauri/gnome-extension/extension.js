@@ -55,9 +55,9 @@ import * as Layout from 'resource:///org/gnome/shell/ui/layout.js';
 import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-const PATH = '/io/github/Akgithub2028/Moko/Shell';
+const PATH = '/io/github/akgithub2028/Moko/Shell';
 const IFACE = `<node>
-  <interface name="io.github.Akgithub2028.Moko.Shell">
+  <interface name="io.github.akgithub2028.Moko.Shell">
     <method name="Activate"><arg type="u" name="id" direction="in"/><arg type="b" direction="out"/></method>
     <method name="Dismiss"><arg type="u" name="id" direction="in"/><arg type="b" direction="out"/></method>
     <method name="ActivateGtk"><arg type="s" name="app" direction="in"/><arg type="s" name="id" direction="in"/><arg type="b" direction="out"/></method>

@@ -2,6 +2,8 @@
 // Each canvas owns a BotEngine; the island's frame loop ticks every live one.
 
 import { BotEngine, hexToRGB } from "./engine";
+import { mokoCanvasImage } from "../moko/canvas";
+import { mokoMood } from "../moko/state";
 import { onWhite } from "../core/theme";
 import type { AgentTask } from "../core/state";
 
@@ -15,6 +17,14 @@ interface MiniBot {
 }
 
 const live = new Map<HTMLCanvasElement, MiniBot>();
+const loading = new WeakSet<HTMLImageElement>();
+
+function prepareArtwork(task: AgentTask) {
+  const image = mokoCanvasImage(task.state === "idle" ? "neutral" : mokoMood(task.state));
+  if (!image || image.complete || loading.has(image)) return;
+  loading.add(image);
+  image.addEventListener("load", () => tickMiniBots(0), { once: true });
+}
 
 /**
  * Creates a mini Moko whose **body** is `bodySize` CSS pixels across.
@@ -40,7 +50,7 @@ export function createMiniBot(task: AgentTask, bodySize: number, dancing?: () =>
   canvas.style.height = `${engineSize}px`;
   slot.append(canvas);
 
-  const engine = new BotEngine();
+  const engine = new BotEngine(true);
   engine.isMini = true;
   engine.bodyColor = hexToRGB(task.color);
   engine.setState(task.state, true);
@@ -51,6 +61,7 @@ export function createMiniBot(task: AgentTask, bodySize: number, dancing?: () =>
     engine.eyeOverrideUntil = Number.POSITIVE_INFINITY;
   }
 
+  prepareArtwork(task);
   live.set(canvas, { canvas, engine, cssSize: engineSize, taskId: task.id, dancing });
   return slot;
 }
@@ -70,6 +81,7 @@ export function syncMiniBotStates(tasks: AgentTask[]) {
   for (const mb of live.values()) {
     const task = tasks.find((t) => t.id === mb.taskId);
     if (!task) continue;
+    prepareArtwork(task);
     mb.engine.setState(task.state);
     mb.engine.bodyColor = hexToRGB(task.color);
   }

@@ -1,6 +1,6 @@
 [package]
 name = "moko"
-description = "Moko for Windows and Linux: a little cloud at the top of your screen that watches your AI coding agents"
+description = "Moko for Windows and Linux: a little mushroom at the top of your screen that watches your AI coding agents"
 authors = ["Akgithub2028"]
 version.workspace = true
 edition.workspace = true

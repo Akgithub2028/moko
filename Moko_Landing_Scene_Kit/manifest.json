@@ -1,0 +1,148 @@
+{
+  "name": "Moko Landing Scene Kit",
+  "version": "1.0",
+  "sections": {
+    "01_dawn_hero": {
+      "title": "Dawn Hero",
+      "description": "Warm dawn intro scene. Moko wakes gently on a mossy hillside. Use for hero / landing intro.",
+      "scene_type": "dawn_hero",
+      "spritesheet": "scenes/01_dawn_hero/01_dawn_hero_spritesheet.png",
+      "frames": [
+        "scenes/01_dawn_hero/01_dawn_hero_frame_01.png",
+        "scenes/01_dawn_hero/01_dawn_hero_frame_02.png",
+        "scenes/01_dawn_hero/01_dawn_hero_frame_03.png",
+        "scenes/01_dawn_hero/01_dawn_hero_frame_04.png"
+      ],
+      "gif": "scenes/01_dawn_hero/01_dawn_hero_loop.gif",
+      "webp": "scenes/01_dawn_hero/01_dawn_hero_loop.webp",
+      "recommended_use": "Dawn Hero",
+      "frame_duration_ms": 550,
+      "cell_grid": "2x2",
+      "frame_size": {
+        "width": 836,
+        "height": 470
+      }
+    },
+    "02_forest_features": {
+      "title": "Forest Features",
+      "description": "Daytime feature section. Moko works in a forest clearing with a stump desk and laptop.",
+      "scene_type": "forest_features",
+      "spritesheet": "scenes/02_forest_features/02_forest_features_spritesheet.png",
+      "frames": [
+        "scenes/02_forest_features/02_forest_features_frame_01.png",
+        "scenes/02_forest_features/02_forest_features_frame_02.png",
+        "scenes/02_forest_features/02_forest_features_frame_03.png",
+        "scenes/02_forest_features/02_forest_features_frame_04.png"
+      ],
+      "gif": "scenes/02_forest_features/02_forest_features_loop.gif",
+      "webp": "scenes/02_forest_features/02_forest_features_loop.webp",
+      "recommended_use": "Forest Features",
+      "frame_duration_ms": 550,
+      "cell_grid": "2x2",
+      "frame_size": {
+        "width": 836,
+        "height": 470
+      }
+    },
+    "03_mycelium_integrations": {
+      "title": "Mycelium Integrations",
+      "description": "Underground glowing mycelium network, ideal for integrations and connected agent workflows.",
+      "scene_type": "mycelium_integrations",
+      "spritesheet": "scenes/03_mycelium_integrations/03_mycelium_integrations_spritesheet.png",
+      "frames": [
+        "scenes/03_mycelium_integrations/03_mycelium_integrations_frame_01.png",
+        "scenes/03_mycelium_integrations/03_mycelium_integrations_frame_02.png",
+        "scenes/03_mycelium_integrations/03_mycelium_integrations_frame_03.png",
+        "scenes/03_mycelium_integrations/03_mycelium_integrations_frame_04.png"
+      ],
+      "gif": "scenes/03_mycelium_integrations/03_mycelium_integrations_loop.gif",
+      "webp": "scenes/03_mycelium_integrations/03_mycelium_integrations_loop.webp",
+      "recommended_use": "Mycelium Integrations",
+      "frame_duration_ms": 550,
+      "cell_grid": "2x2",
+      "frame_size": {
+        "width": 836,
+        "height": 470
+      }
+    },
+    "04_golden_demo": {
+      "title": "Golden Demo",
+      "description": "Golden-hour product demo section showing multiple Mokos collaborating in parallel.",
+      "scene_type": "golden_demo",
+      "spritesheet": "scenes/04_golden_demo/04_golden_demo_spritesheet.png",
+      "frames": [
+        "scenes/04_golden_demo/04_golden_demo_frame_01.png",
+        "scenes/04_golden_demo/04_golden_demo_frame_02.png",
+        "scenes/04_golden_demo/04_golden_demo_frame_03.png",
+        "scenes/04_golden_demo/04_golden_demo_frame_04.png"
+      ],
+      "gif": "scenes/04_golden_demo/04_golden_demo_loop.gif",
+      "webp": "scenes/04_golden_demo/04_golden_demo_loop.webp",
+      "recommended_use": "Golden Demo",
+      "frame_duration_ms": 550,
+      "cell_grid": "2x2",
+      "frame_size": {
+        "width": 836,
+        "height": 470
+      }
+    },
+    "05_midnight_download": {
+      "title": "Midnight Download",
+      "description": "Nighttime download / CTA section. Sleeping Moko, moonlit hills and glowing mushrooms.",
+      "scene_type": "midnight_download",
+      "spritesheet": "scenes/05_midnight_download/05_midnight_download_spritesheet.png",
+      "frames": [
+        "scenes/05_midnight_download/05_midnight_download_frame_01.png",
+        "scenes/05_midnight_download/05_midnight_download_frame_02.png",
+        "scenes/05_midnight_download/05_midnight_download_frame_03.png",
+        "scenes/05_midnight_download/05_midnight_download_frame_04.png"
+      ],
+      "gif": "scenes/05_midnight_download/05_midnight_download_loop.gif",
+      "webp": "scenes/05_midnight_download/05_midnight_download_loop.webp",
+      "recommended_use": "Midnight Download",
+      "frame_duration_ms": 550,
+      "cell_grid": "2x2",
+      "frame_size": {
+        "width": 836,
+        "height": 470
+      }
+    }
+  },
+  "palette": {
+    "dawn": [
+      "#F6E2D4",
+      "#F9C6A7",
+      "#E5A875",
+      "#D58B58",
+      "#9A735F"
+    ],
+    "forest": [
+      "#E7EDC3",
+      "#C3D48D",
+      "#8DA05E",
+      "#5E7140",
+      "#F0D898"
+    ],
+    "mycelium": [
+      "#4D2F28",
+      "#71453A",
+      "#B56F42",
+      "#F0B56B",
+      "#FFE6A9"
+    ],
+    "dusk": [
+      "#F4C6A8",
+      "#E89D6B",
+      "#D7794E",
+      "#9C5B54",
+      "#6A4C66"
+    ],
+    "midnight": [
+      "#101B34",
+      "#24355E",
+      "#44527E",
+      "#F1D68C",
+      "#F5E8C9"
+    ]
+  }
+}

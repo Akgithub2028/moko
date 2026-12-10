@@ -73,7 +73,7 @@ export function cloudColor(): string {
 
 /** One Moko alone (the Games' opponent, an empty page). */
 export function liveCloud(canvas: HTMLCanvasElement, color = cloudColor(), state: BotStateName = "idle") {
-  const engine = new BotEngine();
+  const engine = new BotEngine(true);
   engine.bodyColor = hexToRGB(color);
   engine.setState(state, true);
   canvas.addEventListener("click", () => engine.slap());

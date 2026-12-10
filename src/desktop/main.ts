@@ -31,7 +31,7 @@ const AWAKE_FRAME_MS = 1000 / 30;
 const ASLEEP_FRAME_MS = 250;
 
 class DesktopCloud {
-  private engine = new BotEngine();
+  private engine = new BotEngine(true);
   private canvas: HTMLCanvasElement;
   private mode: DesktopMode = "off";
   /** Rust sends the pointer wherever it is (Windows' poll, X11's watch). */

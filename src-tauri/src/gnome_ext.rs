@@ -36,9 +36,9 @@ mod imp {
 
     use super::ExtStatus;
 
-    pub const UUID: &str = "moko@Akgithub2028.github.io";
-    const PATH: &str = "/io/github/Akgithub2028/Moko/Shell";
-    const IFACE: &str = "io.github.Akgithub2028.Moko.Shell";
+    pub const UUID: &str = "moko@akgithub2028.github.io";
+    const PATH: &str = "/io/github/akgithub2028/Moko/Shell";
+    const IFACE: &str = "io.github.akgithub2028.Moko.Shell";
     const METADATA: &str = include_str!("../gnome-extension/metadata.json");
     const EXTENSION: &str = include_str!("../gnome-extension/extension.js");
     const ENABLED: [&str; 2] = ["org.gnome.shell", "enabled-extensions"];
@@ -226,9 +226,9 @@ mod tests {
     #[test]
     fn gnomes_extension_list_reads_and_writes_back() {
         assert_eq!(parse_list("@as []"), Vec::<String>::new());
-        let list = parse_list("['a@x', 'moko@Akgithub2028.github.io']");
+        let list = parse_list("['a@x', 'moko@akgithub2028.github.io']");
         assert_eq!(list, ["a@x", UUID]);
-        assert_eq!(print_list(&list), "['a@x', 'moko@Akgithub2028.github.io']");
+        assert_eq!(print_list(&list), "['a@x', 'moko@akgithub2028.github.io']");
         assert_eq!(print_list(&[]), "[]");
     }
 }

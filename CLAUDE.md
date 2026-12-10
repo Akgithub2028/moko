@@ -1,27 +1,26 @@
 # Moko — guide for AI coding agents
 
-Moko is a Tauri 2 desktop app for Windows and Linux: a small cloud at the top of
+Moko is a Tauri 2 desktop app for Windows and Linux: a small orange mushroom at the top of
 the screen that shows AI coding agent sessions (Claude Code, Codex, Cursor,
 Gemini CLI and more) and a few integrations, and lets the user approve, answer,
-chat, dictate and drop files. It is a fork of Coucou's Windows/Linux app (MIT).
+chat, dictate and drop files. See LICENSE for the MIT terms and upstream attribution.
 
 ## Where things are
-- `src/` — the front end, TypeScript with no framework. `src/cloud/` is the
-  character: `shape.ts` (the outline, shared with the icon generator), `engine.ts`
-  (states, emotes, eyes, drawing), `greeting.ts` (launch animation).
+- `src/` — the front end, TypeScript with no framework. `src/moko/` maps agent
+  events to mascot states and renders the island overlay from `moko-assets/`.
+  `src/cloud/` holds the canvas animation engine and launch greeting.
 - `src-tauri/` — the Rust backend: windows, the named pipe / Unix socket the
   hooks talk to, the Claude API, pollers, dictation (`flow/`), notes, « OK Moko » (`voice/`).
 - `hook/` — `moko-hook`, the relay every agent's hooks call.
 - `src/i18n/strings.json` and `extra.json` — every interface string, keyed by its
   English text, in 10 languages. A new string goes into one of them in every language.
-- `scripts/gen-icons.mjs`, `scripts/gen-sounds.mjs` — the icon and the 29 sounds,
-  generated in code. Never commit art or sounds from elsewhere.
+- `scripts/gen-icons.mjs`, `scripts/gen-sounds.mjs` — copy the supplied Moko
+  icons into the packages and synthesize the 29 sounds.
 - `dev/*.html` — preview pages (`npx vite`), not shipped.
 - `site/` — the website on GitHub Pages (`npm run site:dev`, `npm run site:build`,
-  config in `vite.site.config.ts`). It draws with the real sky renderer and Moko
-  in a plain browser, so what it imports (`src/sky` but `live.ts`,
-  `cloud/engine.ts`, `core/sound`, `core/anim`, `core/layout`) must not import
-  `core/bridge` or anything from Tauri.
+  config in `vite.site.config.ts`). It renders the supplied woodland scenes
+  and Moko in a plain browser. The canvas engine and woodland stage can run
+  without Tauri.
 
 ## Build and test
 ```
@@ -60,5 +59,4 @@ npx tsc --noEmit && npm test && cargo test --workspace
   `claude-code` Cargo feature, off by default: never enable it in release.yml or
   say it in the changelog until the user says Anthropic agreed. Moko never reads
   Claude credentials, never signs anyone in, and names no feature "Claude Code".
-- Moko's name, character, icon and sounds are original. Do not bring in Coucou's
-  Mochi, icon, sounds or artwork (they are not MIT-licensed).
+- Use Moko's mascot, icons, and sounds. Check the license before adding upstream assets.

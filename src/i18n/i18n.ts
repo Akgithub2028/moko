@@ -3,7 +3,7 @@
 // Strings are looked up by their English text, like the Mac's catalog:
 // `t("Allow")`, `t("Uploading {name}", { name })`. Two tables, both keyed by
 // the English text:
-// - strings.json, the strings Moko inherited from Coucou's Mac catalog;
+// - strings.json, the strings Moko inherited from the upstream translation catalog;
 // - extra.json, the strings added for Windows and Linux.
 // Both are written by hand now: add a string to either, in every language.
 // A string missing from both, or from one language, shows in English.

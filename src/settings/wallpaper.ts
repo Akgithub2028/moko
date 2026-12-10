@@ -407,7 +407,7 @@ function creditLine(photo: WallpaperPhoto): HTMLElement {
 
 // ── Moko ──────────────────────────────────────────────────────────────────────
 
-type MokoKey = "mokoSize" | "mokoX" | "mokoY";
+type MokoKey = "cielSize" | "cielX" | "cielY";
 
 function mokoSection(
   prefs: () => WallpaperPrefs, change: (edit: (p: WallpaperPrefs) => void) => void,
@@ -423,9 +423,9 @@ function mokoSection(
     "section",
     {},
     h("h2", {}, h("span", { text: "Moko" })),
-    h("div", { class: "row" }, h("label", { text: t("Size") }), slider("mokoSize", 0.08, 0.4)),
-    h("div", { class: "row" }, h("label", { text: t("Horizontal position") }), slider("mokoX", 0.05, 0.95)),
-    h("div", { class: "row" }, h("label", { text: t("Vertical position") }), slider("mokoY", 0.15, 0.9)),
+    h("div", { class: "row" }, h("label", { text: t("Size") }), slider("cielSize", 0.08, 0.4)),
+    h("div", { class: "row" }, h("label", { text: t("Horizontal position") }), slider("cielX", 0.05, 0.95)),
+    h("div", { class: "row" }, h("label", { text: t("Vertical position") }), slider("cielY", 0.15, 0.9)),
     h("div", { class: "hint", text: t("On the lock screen he stays below the clock.") }),
   );
 }

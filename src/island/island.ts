@@ -2,26 +2,26 @@
 // Mirrors IslandRootView.swift + IslandWindowController.swift.
 
 import { Tracked, Spring, clamp } from "../core/anim";
-import { applyTheme, onWhite } from "../core/theme";
+import { applyTheme } from "../core/theme";
 import { buildReplyBubble, type ReplyBubble } from "./reply";
 import { Bridge, IS_TAURI, onDragDrop } from "../core/bridge";
 import {
   EXPANDED_CORNER, EXPANDED_W, NOTCH_W, PANEL_H, PANEL_W, ISLET_GAP, SKY_COMPACT_W, SKY_DOT, SKY_EXPANDED_CORNER, SKY_GAP,
-  ROUNDED_CORNER, VIEW_LAYOUTS, botGlowColor, botGlowOpacity, botPosition, chatPromptHeight,
+  ROUNDED_CORNER, VIEW_LAYOUTS, botPosition, chatPromptHeight,
   TALL_TOOL_H, TALL_TOOLS, inboxHeight, islandSize, panelHeightFor,
   QUESTION_PICKER_H,
   type BotEmoteName, type IslandMode, type IslandViewName,
 } from "../core/layout";
 import { Sound } from "../core/sound";
 import { State } from "../core/state";
-import { SPOTIFY_ID, islandDances } from "../core/spotify";
+import { SPOTIFY_ID } from "../core/spotify";
 import { FINANCE_ID } from "../core/finance";
-import { BotEngine, hexToRGB } from "../cloud/engine";
+import { BotEngine } from "../cloud/engine";
 import { Greeting } from "../cloud/greeting";
 import { createMiniBot, pruneMiniBots, syncMiniBotStates, tickMiniBots } from "../cloud/minibots";
 import { UploadCanvas } from "../upload/canvas";
 import { USC, UploadSeq } from "../upload/sequence";
-import { closePlanCard, openPlanColor, planCardOpen } from "../views/usage";
+import { closePlanCard } from "../views/usage";
 import { buildPlanRings, type PlanRings } from "../views/plan-rings";
 import { buildFlipClock, setClockFormat } from "../views/flipclock";
 import { buildNoteStack, type NoteStack } from "../views/inbox";
@@ -38,11 +38,11 @@ import { buildLiveChip, type LiveChip } from "./live";
 import { holdsIsland } from "../core/live";
 import { Tools } from "../tools/store";
 import { sessionsHeight } from "../views/sessions";
+import { Sessions, sessionKey } from "../core/sessions";
+import { MokoMascot } from "../moko/mascot";
+import { MOKO_ATTENTION, MOKO_TIMED_STATES, mokoGroup, mokoMood } from "../moko/state";
 
-const BOT_OVERHANG = 40;
 const CLAUDE_DESKTOP_ID = "agent_claude-desktop";
-/** Extra canvas on each side of Moko, for the witch hat's brim and the Santa hat's tip. */
-const BOT_SIDE = 24;
 /** Same margin as the Rust hit test (src-tauri/src/island.rs). */
 const HIT_MARGIN = 14;
 
@@ -51,9 +51,6 @@ const UPLOAD_VIEWS: ReadonlySet<IslandViewName> = new Set(["upload", "uploading"
 
 /** Seconds between the drop and the moment the progress bar starts filling. */
 const PRE_PROGRESS = USC.T_PROG_START - USC.T_DROP;
-
-/** How long after the last click or key Moko's idle life goes on in the open island. */
-const LIVELY_MS = 10_000;
 
 const modeOrder = (m: IslandMode) => (m === "hidden" ? 0 : m === "compact" ? 1 : 2);
 
@@ -67,7 +64,8 @@ export class Island {
   private clipEl!: HTMLElement;
   private contentEl!: HTMLElement;
   private viewsEl!: HTMLElement;
-  private botCanvas!: HTMLCanvasElement;
+  private mascot = new MokoMascot();
+  private mascotTimer: number | undefined;
   private botGlow!: HTMLElement;
   private greetingCanvas!: HTMLCanvasElement;
   private miniGrid!: HTMLElement;
@@ -125,7 +123,6 @@ export class Island {
     },
   );
   private dirty = true;
-  private canvasPx = 0;
 
   // Rust starts the window at full size so the launch greeting has room.
   private collapsed = false;
@@ -305,7 +302,7 @@ export class Island {
 
     this.wakeStrip = h("div", { id: "wake-strip" });
     this.botGlow = h("div", { id: "bot-glow" });
-    this.botCanvas = h("canvas", { id: "bot-canvas" });
+    this.mascot.el.id = "island-moko";
     this.greetingCanvas = h("canvas", { id: "greeting-canvas" });
     this.miniGrid = h("div", { id: "mini-grid" });
     this.planRings = buildPlanRings();
@@ -373,7 +370,7 @@ export class Island {
       { id: "island" },
       this.clipEl,
       this.botGlow,
-      this.botCanvas,
+      this.mascot.el,
       this.miniGrid,
       this.clock,
       this.liveChip.el,
@@ -428,8 +425,12 @@ export class Island {
           void refreshHookPills();
           break;
         case "moko":
-          this.expand("greeting");
-          this.greeting.start();
+          if (this.mascot.reducedMotion) {
+            queueMicrotask(() => this.fsm.greetComplete());
+          } else {
+            this.expand("greeting");
+            this.greeting.start();
+          }
           break;
       }
       State.notify();
@@ -578,7 +579,7 @@ export class Island {
 
   emote(name: BotEmoteName) {
     this.engine.triggerEmote(name);
-    this.ensureRunning();
+    this.mascot.react();
   }
 
   /** Ctrl+P: keep the open island from folding away, or let it fold again. */
@@ -806,8 +807,12 @@ export class Island {
 
   private animateGeometry(shrinking: boolean) {
     const { w, h, r } = this.targetSize();
-    this.syncPanel(h + this.gap + this.isletDrop(), false);
-    if (shrinking) {
+    this.syncPanel(h + this.gap + this.isletDrop(), this.mascot.reducedMotion);
+    if (this.mascot.reducedMotion) {
+      this.width.jump(w);
+      this.height.jump(h);
+      this.radius.jump(r);
+    } else if (shrinking) {
       // Folds up first, then draws in: the height leads the width.
       this.height.curveTowards(h, 280);
       this.width.curveTowards(w, 360);
@@ -936,6 +941,7 @@ export class Island {
       if (this.isBotHit(e.clientX, e.clientY)) {
         this.cancelBotHover();
         this.engine.slap();
+        this.mascot.react();
       }
     });
 
@@ -1066,17 +1072,15 @@ export class Island {
 
   private isBotHit(x: number, y: number): boolean {
     // Out on the desktop, the island's Moko is invisible: nothing to hit.
-    if (State.cloudOnDesktop) return false;
-    const rect = this.islandRect();
-    const cx = rect.x + this.botCx.value;
-    const cy = rect.y + this.botCy.value;
-    const radius = this.botSize.value / 2;
-    return (x - cx) ** 2 + (y - cy) ** 2 <= radius * radius;
+    if (this.mascot.el.hidden) return false;
+    const rect = this.mascot.el.getBoundingClientRect();
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
   }
 
   private botHoverIn(x: number, y: number) {
     if (performance.now() / 1000 - this.lastLoveTime < 6) return;
     this.botHoverStart = { x, y };
+    this.mascot.react();
     this.engine.blink();
     this.engine.tgEs = 1.08;
     Sound.play("hover");
@@ -1090,7 +1094,7 @@ export class Island {
       if (!this.botHovering || State.stateOverride != null) return;
       if (performance.now() / 1000 - this.lastLoveTime < 6) return;
       this.lastLoveTime = performance.now() / 1000;
-      this.engine.triggerEmote("love");
+      this.emote("love");
       Sound.play("love");
     }, 1900);
   }
@@ -1151,9 +1155,10 @@ export class Island {
     }
 
     this.updateBotTargets();
-    this.botCx.step(dt);
-    this.botCy.step(dt);
-    this.botSize.step(dt);
+    for (const spring of [this.botCx, this.botCy, this.botSize]) {
+      if (this.mascot.reducedMotion) spring.set(spring.target);
+      else spring.step(dt);
+    }
 
     const greetingActive = State.mode === "expanded" && State.view === "greeting";
     if (greetingActive) {
@@ -1166,7 +1171,7 @@ export class Island {
     } else {
       // Kept running even while the drop canvas is up, so the island's own Moko
       // is already in the right place the moment the canvas fades out.
-      this.drawBot(dt);
+      this.positionMascot();
     }
 
     const uploadActive = this.uploadActive;
@@ -1180,19 +1185,14 @@ export class Island {
     if (UploadSeq.isActive) this.stepSequence();
     this.updateCountdown(nowMs);
 
-    // Nothing is drawn while the island is hidden, so nothing may keep the loop
-    // alive either. This used to read `... || this.engine.busy || State.mode !==
-    // "hidden"`, and engine.busy is permanently true for any state with a
-    // looping animation — breathing, ratelimit sweat, sleeping z's, the search
-    // sweep — so a hidden island went on burning frames in exactly the states it
-    // spends most of its life in. Geometry still has to finish retracting.
+    // CSS owns mascot motion once geometry settles.
     const settling =
       this.width.animating || this.height.animating || this.radius.animating;
     const busy = State.mode === "hidden"
       ? settling
       : settling ||
         !this.botCx.settled || !this.botCy.settled || !this.botSize.settled ||
-        greetingActive || this.engine.busy || UploadSeq.isActive || viewAnimating;
+        greetingActive || UploadSeq.isActive || viewAnimating;
 
     if (busy) {
       requestAnimationFrame(this.frame);
@@ -1206,102 +1206,60 @@ export class Island {
     const p = botPosition(State.mode, State.view, this.height.value, State.uploadProgress);
     this.botCx.target = p.cx;
     this.botCy.target = p.cy;
-    this.botSize.target = p.diameter / 0.6;
+    this.botSize.target = p.diameter;
 
     const greetingActive = State.mode === "expanded" && State.view === "greeting";
     // The drop canvas draws its own Moko; two of them would overlap. Out on the
     // desktop, he isn't here at all.
     const away = State.cloudOnDesktop;
     const visible = p.opacity > 0 && !greetingActive && !this.uploadActive && !away;
-    this.botCanvas.style.opacity = visible ? "1" : "0";
-
-    if (State.mode === "expanded" && p.opacity > 0 && State.view !== "uploading" && !greetingActive && !this.uploadActive && !away) {
-      const d = p.diameter;
-      const color = botGlowColor(State.effectiveState);
-      this.botGlow.style.display = "block";
-      this.botGlow.style.width = `${d * 2.2}px`;
-      this.botGlow.style.height = `${d * 2.2}px`;
-      this.botGlow.style.left = `${this.botCx.value - d * 1.1}px`;
-      this.botGlow.style.top = `${this.botCy.value - d * 1.1}px`;
-      this.botGlow.style.background = `radial-gradient(circle, ${color} 0%, transparent 62%)`;
-      this.botGlow.style.opacity = String(botGlowOpacity(State.effectiveState));
-    } else {
-      this.botGlow.style.display = "none";
-    }
+    this.mascot.el.hidden = !visible;
+    this.botGlow.hidden = !visible || State.mode !== "expanded" || !MOKO_ATTENTION.has(this.mascot.state);
   }
 
-  private drawBot(dt: number) {
-    const size = this.botSize.value;
-    const w = Math.max(1, Math.round(size));
-    const hCss = w + BOT_OVERHANG;
-    const wCss = w + BOT_SIDE * 2;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (this.canvasPx !== w) {
-      this.canvasPx = w;
-      this.botCanvas.width = Math.round(wCss * dpr);
-      this.botCanvas.height = Math.round(hCss * dpr);
-      this.botCanvas.style.width = `${wCss}px`;
-      this.botCanvas.style.height = `${hCss}px`;
-    }
-    this.botCanvas.style.left = `${this.botCx.value - wCss / 2}px`;
-    this.botCanvas.style.top = `${this.botCy.value - BOT_OVERHANG / 2 - hCss / 2}px`;
+  private positionMascot() {
+    const diameter = Math.max(16, this.botSize.value * 1.24);
+    const size = this.mascot.parallel ? Math.min(diameter, 35) : diameter;
+    const centerX = this.botCx.value + (State.mode === "compact" && this.mascot.parallel ? 12 : 0);
+    const centerY = this.botCy.value;
+    this.mascot.el.style.setProperty("--moko-size", `${size}px`);
+    this.mascot.el.style.left = `${centerX}px`;
+    this.mascot.el.style.top = `${centerY}px`;
+    const island = this.islandRect();
+    this.mascot.look(
+      Math.tanh((State.mouse.x - island.x - centerX) / 180),
+      Math.tanh((State.mouse.y - island.y - centerY) / 130),
+    );
+    this.botGlow.style.width = this.botGlow.style.height = `${size * 2.2}px`;
+    this.botGlow.style.left = `${centerX - size * 1.1}px`;
+    this.botGlow.style.top = `${centerY - size * 1.1}px`;
+  }
 
-    const ctx = this.botCanvas.getContext("2d");
-    if (!ctx) return;
-
-    const focus = State.focusTask;
-    // While a plan card is open Moko wears the plan's colour, like its pill.
-    this.engine.bodyColor = planCardOpen()
-      ? hexToRGB(openPlanColor())
-      : focus?.isIntegration
-        ? hexToRGB(focus.color)
-        : null;
-    this.engine.particleOverhang = BOT_OVERHANG;
-    this.engine.onLight = onWhite();
-    // Open and just used, someone is looking at him: he breathes, glances
-    // about, fidgets. Left alone he goes still, and the island stops redrawing.
-    this.engine.lively = State.mode === "expanded" && performance.now() - State.lastActivity < LIVELY_MS;
-    this.engine.carryX = this.botCx.velocity / Math.max(1, size);
-    this.engine.carryY = this.botCy.velocity / Math.max(1, size);
-    this.engine.lookX = this.lookX();
-    this.engine.lookY = this.lookY();
-    if (this.engine.morph > 0.3) {
-      this.engine.slotHTarget = State.fileDragOver ? 0.2 : 0;
-    } else {
-      this.engine.slotHTarget = 0;
-      if (this.engine.morph < 0.05) {
-        this.engine.slotH = 0;
-        this.engine.slotHVel = 0;
-      }
+  private syncMascot() {
+    window.clearTimeout(this.mascotTimer);
+    const request = State.pendingApproval;
+    const pending = request ? { key: sessionKey(request.pillId, request.sessionId), question: !!request.questions } : null;
+    const now = Date.now();
+    const group = mokoGroup(Sessions.list, pending, State.paused, mokoMood(State.effectiveState), now);
+    if (State.mode === "expanded" && State.view === "finished" && !MOKO_ATTENTION.has(group.state)) {
+      group.state = "completed";
+      group.sprites = ["completed", ...group.sprites.slice(1)];
     }
-    // Dances while music plays: always in the compact island, expanded only on
-    // the music pill's card (BotCanvasView, macOS). Asked every frame.
-    this.engine.setDancing(islandDances({
-      music: State.spotifyPlaying,
-      state: State.effectiveState,
-      mode: State.mode,
-      view: State.view,
-      focusId: State.focusTask?.id,
+    this.mascot.set(group, State.mode !== "hidden");
+    if (State.mode === "hidden") {
+      this.mascot.stopTransition();
+      return;
+    }
+    const until = Math.min(...Sessions.list.flatMap((session) => {
+      const duration = session.moko && MOKO_TIMED_STATES[session.moko];
+      const expiry = duration ? (session.mokoSince ?? session.seen) + duration : 0;
+      const stale = session.seen + 4 * 3600_000;
+      return [expiry, stale].filter((date) => date > now);
     }));
-
-    this.engine.update(dt);
-    ctx.setTransform(dpr, 0, 0, dpr, BOT_SIDE * dpr, 0);
-    ctx.clearRect(-BOT_SIDE, 0, wCss, hCss);
-    ctx.save();
-    this.engine.applyDance(ctx, w, hCss);
-    this.engine.draw(ctx, w, hCss);
-    ctx.restore();
-  }
-
-  /** BotCanvasView.lookX / lookY — tanh of the distance to the bot. */
-  private lookX(): number {
-    const rect = this.islandRect();
-    const botScreenX = rect.x + this.botCx.value;
-    return Math.tanh((State.mouse.x - botScreenX) / 260);
-  }
-
-  private lookY(): number {
-    return -Math.tanh((State.mouse.y - this.gap - this.botCy.value) / 200);
+    if (Number.isFinite(until)) this.mascotTimer = window.setTimeout(() => {
+      this.dirty = true;
+      this.ensureRunning();
+    }, until - now);
   }
 
   private updateCountdown(nowMs: number) {
@@ -1418,6 +1376,7 @@ export class Island {
 
     syncMiniBotStates(State.tasks);
     this.engine.setState(State.effectiveState);
+    this.syncMascot();
   }
 
   /** The time in the middle of the island, redrawn on the minute while it shows. */

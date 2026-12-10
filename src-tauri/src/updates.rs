@@ -1,6 +1,6 @@
 // Moko's own updates (Settings → General → Updates), through Tauri's updater:
 // it reads latest.json from the latest GitHub release and installs the package
-// it names once its signature checks out against the key in tauri.conf.json —
+// it names once its signature checks out against the key supplied by the release build —
 // the installer on Windows (it restarts Moko when done), the AppImage itself on
 // Linux. A .deb or .rpm belongs to the system's package manager: those are told
 // a new version is out and get the release page.
@@ -62,7 +62,7 @@ fn now_ms() -> f64 {
         .unwrap_or(0.0)
 }
 
-/// The key the packages are checked against, from tauri.conf.json.
+/// The key the packages are checked against, from the app configuration.
 fn ready(app: &AppHandle) -> bool {
     app.config()
         .plugins

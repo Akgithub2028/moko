@@ -33,10 +33,10 @@ export interface WallpaperPrefs {
   lat: number | null;
   lon: number | null;
   /** Moko's width as a fraction of the screen height. */
-  mokoSize: number;
+  cielSize: number;
   /** Moko's centre, fractions of the width and the height. */
-  mokoX: number;
-  mokoY: number;
+  cielX: number;
+  cielY: number;
   /** Still pictures are redrawn at least this often. */
   refreshMinutes: number;
   /** Mood → theme, or "auto"; a missing mood is "auto". */
@@ -53,9 +53,9 @@ export const DEFAULT_WALLPAPER: WallpaperPrefs = {
   pauseOnBattery: true,
   lat: null,
   lon: null,
-  mokoSize: 0.2,
-  mokoX: 0.5,
-  mokoY: 0.66,
+  cielSize: 0.2,
+  cielX: 0.5,
+  cielY: 0.66,
   refreshMinutes: 15,
   moods: {},
   sources: {},
@@ -99,9 +99,9 @@ export function wallpaperPrefs(raw: unknown): WallpaperPrefs {
     pauseOnBattery: typeof r.pauseOnBattery === "boolean" ? r.pauseOnBattery : d.pauseOnBattery,
     lat: coord(r.lat, 90),
     lon: coord(r.lon, 180),
-    mokoSize: num(r.mokoSize, d.mokoSize, 0.05, 0.6),
-    mokoX: num(r.mokoX, d.mokoX, 0, 1),
-    mokoY: num(r.mokoY, d.mokoY, 0, 1),
+    cielSize: num(r.cielSize, d.cielSize, 0.05, 0.6),
+    cielX: num(r.cielX, d.cielX, 0, 1),
+    cielY: num(r.cielY, d.cielY, 0, 1),
     refreshMinutes: num(r.refreshMinutes, d.refreshMinutes, 1, 24 * 60),
     moods,
     sources,
