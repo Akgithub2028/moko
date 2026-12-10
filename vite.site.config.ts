@@ -1,5 +1,4 @@
-// The website (site/), published on GitHub Pages by .github/workflows/pages.yml:
-// the real sky renderer (src/sky) and the real Moko (src/cloud) in any browser.
+// The static website (site/), with woodland scenes and interactive Moko.
 //
 //   npm run site:dev     → http://localhost:5180/site/
 //   npm run site:build   → site-dist/ (index.html at its root, relative links)
@@ -48,8 +47,8 @@ function siteSounds(): Plugin {
 /**
  * The page is site/index.html, built from the repository root so that
  * demo.html and the sources it imports resolve exactly as in the app. Vite
- * writes it to site-dist/site/index.html; Pages wants it at the root, so it
- * moves up a level and its relative links lose one "../".
+ * writes it to site-dist/site/index.html. Move it to the publish directory's
+ * root and remove one "../" from its relative links.
  */
 function pageAtRoot(): Plugin {
   return {
@@ -58,7 +57,11 @@ function pageAtRoot(): Plugin {
     closeBundle() {
       const nested = resolve(OUT, "site/index.html");
       if (!existsSync(nested)) return;
-      const html = readFileSync(nested, "utf8").replace(/(\s(?:src|href|content)=["'])\.\.\//g, "$1./");
+      let html = readFileSync(nested, "utf8").replace(/(\s(?:src|href|content)=["'])\.\.\//g, "$1./");
+      const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+      if (productionHost && /^[a-z0-9.-]+$/i.test(productionHost)) {
+        html = html.replaceAll("https://akgithub2028.github.io/moko/", `https://${productionHost}/`);
+      }
       writeFileSync(resolve(OUT, "index.html"), html);
       rmSync(resolve(OUT, "site"), { recursive: true, force: true });
     },
