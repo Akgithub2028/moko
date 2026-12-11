@@ -36,6 +36,15 @@ jobs:
           node-version: 24
           cache: npm
 
+      - name: Verify the configured download repository is public
+        if: vars.MOKO_DOWNLOAD_BASE_URL != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo=$(node --input-type=module -e 'import { downloadBase } from "./scripts/download-base.mjs"; console.log(downloadBase().pathname.split("/").slice(1, 3).join("/"));')
+          test "$(gh api "repos/$repo" --jq .private)" = false
+
       - name: Install stable Rust
         run: rustup update stable --no-self-update
 

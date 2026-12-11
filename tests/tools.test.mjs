@@ -18,7 +18,7 @@ import { State } from "../src/core/state.ts";
 // ── Clipboard ─────────────────────────────────────────────────────────────────
 
 test("a copied text is recognised for what it is", () => {
-  assert.equal(classify("https://github.com/Akgithub2028/moko"), "link");
+  assert.equal(classify("https://github.com/example/project"), "link");
   assert.equal(classify("www.example.com/a"), "link");
   assert.equal(classify("#7FB4EA"), "color");
   assert.equal(classify("rgb(127, 180, 234)"), "color");

@@ -38,7 +38,7 @@ const API: &str = "https://discord.com/api/v10";
 /// As Discord asks of a bot: its name, where it comes from, its version.
 fn user_agent() -> String {
     let version = env!("CARGO_PKG_VERSION");
-    match option_env!("VITE_MOKO_DOWNLOAD_BASE_URL").filter(|url| !url.is_empty()) {
+    match option_env!("VITE_MOKO_DOWNLOAD_URL").filter(|url| !url.is_empty()) {
         Some(url) => format!("DiscordBot ({url}, {version})"),
         None => format!("Moko/{version}"),
     }

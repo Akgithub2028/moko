@@ -339,20 +339,21 @@ extension ZIP, checksums, and release notes as private Actions artifacts.
 The version in `src-tauri/tauri.conf.json` must have a matching section in
 [CHANGELOG.md](CHANGELOG.md).
 
-To prepare a public build, set the repository variable `MOKO_DOWNLOAD_BASE_URL`
-to the HTTPS directory that will serve the downloads, such as
-`https://downloads.example.com/moko/`. Build with this URL before distributing
-installers so the app's links work. For signed updates, also configure the
-`TAURI_SIGNING_PRIVATE_KEY` secret and matching `TAURI_UPDATER_PUBLIC_KEY` variable,
-then run the workflow manually with **sign_updates** enabled.
+The public download repository is `moko-releases`. It contains release assets
+only. The source and candidate artifacts stay in the private repository.
+After creating the public repository, set `MOKO_DOWNLOAD_BASE_URL` in the
+private repository to `https://github.com/<owner>/moko-releases/releases/`
+and rebuild. Leave this variable unset for private candidates. For signed updates,
+configure the `TAURI_SIGNING_PRIVATE_KEY` secret and matching
+`TAURI_UPDATER_PUBLIC_KEY` variable, then run the workflow manually with
+**sign_updates** enabled.
 
 The combined `moko-downloads` artifact contains versioned files under
-`v<version>/` and stable download names under `latest/`. After testing a
-candidate, upload the versioned directory to the public host first. Then
-upload the stable installers, `SHA256SUMS`, `Moko-for-Chrome.zip`, and release
-notes. A signed candidate includes `latest/latest.json`; publish it last, after
-its signed package URLs are reachable. Point the landing page's download buttons
-straight at the package files under `latest/`.
+`v<version>/` and stable download names under `latest/`. Use
+`scripts/draft-release.mjs` to attach both sets to a draft on the public
+downloads repository, for example `node scripts/draft-release.mjs <owner>/moko-releases downloads`. Review and publish the draft after testing. The landing
+page can link straight to `/releases/latest/download/<installer>` on that
+repository. Signed builds use `latest.json` from the same release.
 
 ## Internal development
 

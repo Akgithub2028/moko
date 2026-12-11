@@ -9,7 +9,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { downloadBase } from "./download-base.mjs";
+import { downloadBase, versionDownloadBase } from "./download-base.mjs";
 
 /** Each package the updater installs, and the platform keys that pick it. */
 const PACKAGES = [
@@ -26,12 +26,13 @@ const PACKAGES = [
 export function latestJson({ version, base, notes, date, sigs }) {
   const root = downloadBase(base);
   if (!root) throw new Error("MOKO_DOWNLOAD_BASE_URL is required for latest.json.");
+  const versionRoot = versionDownloadBase(root, version);
   const platforms = {};
   for (const { keys, file } of PACKAGES) {
     const name = file(version);
     const signature = sigs[`${name}.sig`]?.trim();
     if (!signature) continue;
-    const url = new URL(`v${version}/${name}`, root).href;
+    const url = new URL(name, versionRoot).href;
     for (const key of keys) platforms[key] = { signature, url };
   }
   return { version, notes, pub_date: date, platforms };
