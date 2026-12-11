@@ -20,7 +20,7 @@ use crate::notify::{self, Notification, Target};
 const EVENT: &str = "weather";
 const FRESH_MS: f64 = 30.0 * 60_000.0;
 const TIMEOUT: Duration = Duration::from_secs(15);
-const USER_AGENT: &str = concat!("Moko/", env!("CARGO_PKG_VERSION"), " (+https://github.com/Akgithub2028/moko)");
+const USER_AGENT: &str = concat!("Moko/", env!("CARGO_PKG_VERSION"));
 /// Wet enough to call it rain, in mm per quarter-hour.
 const RAIN_MM: f64 = 0.2;
 

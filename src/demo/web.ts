@@ -34,11 +34,13 @@ function main() {
   const root = document.getElementById("root");
   if (!root) return;
   const params = readParams(location.search);
+  const siteEmbed = window.parent !== window && new URLSearchParams(location.search).get("site") === "1";
   document.documentElement.classList.add("moko-demo");
   if (params.transparent) document.documentElement.dataset.bg = "transparent";
+  if (siteEmbed) document.documentElement.dataset.siteDemo = "";
   setLanguage(resolveLanguage(params.lang, systemLanguages()));
 
-  const island = new Island(root);
+  const island = new Island(root, siteEmbed);
   // The Finance pill's label and its card's reading, through the gate.
   registerFinanceHandlers();
   const session = startDemo(island, {

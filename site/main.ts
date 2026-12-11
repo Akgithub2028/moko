@@ -1,10 +1,11 @@
 // The original scrolling landing page, backed by the supplied woodland scenes.
 import { BotEngine } from "../src/cloud/engine";
-import { Sound } from "../src/core/sound";
+import { Sound, type SoundName } from "../src/core/sound";
 import type { BotEmoteName, BotStateName } from "../src/core/layout";
 import { Ambient, type AmbientScene } from "./ambient";
 import { ForestStage, type ForestScene as SceneName, type StageView } from "./forest-stage";
-import { mokoMark, constellation } from "../src/hub/constellation";
+import { mokoMark } from "../src/hub/constellation";
+import { mountApprovalPreview, mountDiffPreview, type ApprovalPhase } from "./previews";
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -38,10 +39,18 @@ function setTone(view: StageView) {
 /** The engine, with a slow breath at rest (as in the wallpaper) scaled from his base. */
 class SiteMoko extends BotEngine {
   breath = 0;
+  closedLaptop = false;
+  grumpy = false;
 
   override draw(x: CanvasRenderingContext2D, W: number, H: number) {
+    const art = {
+      workDotTime: still ? undefined : performance.now(),
+      questionBadge: this.state === "approval",
+      closedLaptop: this.closedLaptop,
+      grumpy: this.grumpy,
+    };
     if (Math.abs(this.breath) < 1e-4) {
-      super.draw(x, W, H);
+      super.draw(x, W, H, art);
       return;
     }
     const R = W * 0.3;
@@ -50,7 +59,7 @@ class SiteMoko extends BotEngine {
     x.translate(W / 2, base);
     x.scale(1 - this.breath * 0.57, 1 + this.breath);
     x.translate(-W / 2, -base);
-    super.draw(x, W, H);
+    super.draw(x, W, H, art);
     x.restore();
   }
 }
@@ -59,6 +68,9 @@ const engine = new SiteMoko(true);
 engine.setState("idle", true);
 const mokoCtx = mokoCanvas.getContext("2d")!;
 const poke = $<HTMLButtonElement>(".poke");
+const wakeButton = $<HTMLButtonElement>(".wake-moko");
+const approvalSign = $(".stage-decisions");
+const approvalCard = $("#approval .card");
 
 function sizeMoko() {
   const { w, h } = stageCss();
@@ -175,15 +187,38 @@ let dizzyUntil = 0;
 let mood: BotStateName = "idle";
 let activeStep: Step = steps[0];
 let lastPoke = 0;
+let awakeUntil = 0;
 
+function wakeMoko() {
+  if (mood !== "sleeping" || engine.state !== "sleeping") return;
+  awakeUntil = performance.now() + 2200;
+  engine.setState("idle");
+  engine.grumpy = true;
+  if (!still) engine.hop(0.14);
+  playReaction("annoyed");
+  if (wakeButton.matches(":focus-visible")) poke.focus({ preventScroll: true });
+}
+
+wakeButton.addEventListener("click", wakeMoko);
 poke.addEventListener("click", () => {
-  lastPoke = performance.now();
-  engine.slap();
+  if (mood === "sleeping") {
+    wakeMoko();
+    return;
+  }
+  const now = performance.now();
+  if (now - lastPoke < 1600 && lastPoke > 0 && !still) engine.slap();
+  else if (!still) engine.greet();
+  else {
+    engine.triggerEmote("happy");
+    playReaction("greet");
+  }
+  lastPoke = now;
 });
 
 engine.onDizzy = () => {
   dizzyUntil = performance.now() + 3300;
   engine.setState("dizzy");
+  playReaction("dizzy");
 };
 
 let lastReaction = 0;
@@ -192,7 +227,9 @@ for (const el of document.querySelectorAll<HTMLElement>("[data-react]")) {
     const now = performance.now();
     if (now - lastReaction < 2500 || engine.state === "dizzy" || activeStep.kind !== "hero") return;
     lastReaction = now;
-    engine.triggerEmote(el.dataset.react as BotEmoteName, 1.6);
+    const emote = el.dataset.react as BotEmoteName;
+    engine.triggerEmote(emote, 1.6);
+    if (emote === "love" || emote === "wink") playReaction(emote);
   });
 }
 
@@ -201,12 +238,42 @@ function setMood(next: BotStateName, step: Step) {
   activeStep = step;
   if (next === mood && prev.kind === step.kind) return;
   mood = next;
+  if (mood !== "sleeping") {
+    awakeUntil = 0;
+    engine.grumpy = false;
+  }
   if (engine.state === "dizzy") return;
   engine.setState(next);
   if (still) return;
   if (step.kind === "away" && prev.kind !== "away") engine.greet(); // waves goodbye as he flies home
   else if (step.kind === "hero" && prev.kind !== "hero") engine.triggerEmote("happy");
 }
+
+function approvalMood(phase: ApprovalPhase): BotStateName {
+  if (phase === "waiting") return "approval";
+  return phase === "allowed" ? "finished" : "working";
+}
+
+const APPROVAL_SOUNDS = {
+  waiting: "question",
+  running: "pop",
+  allowed: "proud",
+  denied: "wink",
+} satisfies Record<ApprovalPhase, SoundName>;
+
+const approval = mountApprovalPreview($(".approval-preview"), approvalSign, (phase) => {
+  if (phase !== "allowed" || activeStep.el.id === "approval") playReaction(APPROVAL_SOUNDS[phase]);
+  if (activeStep.el.id !== "approval") return;
+  setMood(approvalMood(phase), activeStep);
+  if (still) return;
+  if (phase === "running") engine.triggerEmote("surprised", .55);
+  if (phase === "allowed") engine.triggerEmote("proud");
+  if (phase === "denied") engine.triggerEmote("wink");
+});
+mountDiffPreview($<HTMLDetailsElement>(".preview-diff"), () => {
+  playReaction("peek");
+  if (!still && activeStep.el.id === "features") engine.triggerEmote("proud");
+});
 
 let nextIdle = performance.now() + 9000;
 function idleLife(now: number) {
@@ -293,7 +360,18 @@ function frame(now: number) {
   last = now;
 
   const st = scrollState();
-  setMood(st.mood, st.step);
+  const answering = st.step.el.id === "approval";
+  engine.closedLaptop = answering && approval.phase === "denied";
+  setMood(answering ? approvalMood(approval.phase) : st.mood, st.step);
+
+  if (awakeUntil && now >= awakeUntil) {
+    awakeUntil = 0;
+    engine.grumpy = false;
+    engine.setState("sleeping");
+  } else if (!still && awakeUntil && engine.grumpy && awakeUntil - now < 750) {
+    engine.grumpy = false;
+    engine.triggerEmote("wink", 0.75);
+  }
 
   if (dizzyUntil && now > dizzyUntil) {
     dizzyUntil = 0;
@@ -326,16 +404,47 @@ function frame(now: number) {
   const cx = place.x * cw + driftX;
   const cy = place.y * ch + floatY;
   const visible = cy + body > -20 && cy - body < ch + 20;
+  const box = body / .66;
+
+  if (answering && approval.phase === "waiting" && visible) {
+    const spriteSize = box * .786;
+    const signY = cy + spriteSize * 36 / 128;
+    const signWidth = spriteSize * 53 / 128;
+    const mobileClear = !narrow || stageEl.getBoundingClientRect().top + signY + 30 < approvalCard.getBoundingClientRect().top;
+    approvalSign.hidden = !mobileClear;
+    approvalSign.style.left = `${cx}px`;
+    approvalSign.style.top = `${signY}px`;
+    approvalSign.style.width = `${Math.max(94, signWidth)}px`;
+    approvalSign.style.height = `${Math.max(44, spriteSize * 24 / 128)}px`;
+  } else {
+    approvalSign.hidden = true;
+  }
 
   look(cx, cy, body, now);
   idleLife(now);
   engine.breath = still || engine.state === "sleeping" || engine.state === "dizzy" ? 0 : Math.sin(t * 1.6) * 0.012;
   engine.update(dt);
 
+  wakeButton.hidden = !visible || engine.state !== "sleeping";
+  if (!wakeButton.hidden) {
+    // Match the pause circle at (104, 25) in the 128×128 on-hold art.
+    const radius = box * 0.3;
+    const spriteSize = radius * 2.62;
+    const dx = spriteSize * 40 / 128 * (still ? 1 : engine.sx);
+    const dy = -spriteSize * 39 / 128 * (still ? 1 : engine.sy);
+    const angle = still ? 0 : engine.tilt;
+    const x = cx + (still ? 0 : engine.ox * radius) + dx * Math.cos(angle) - dy * Math.sin(angle);
+    const y = cy + (still ? 0 : (engine.oy + 0.06) * radius) + dx * Math.sin(angle) + dy * Math.cos(angle);
+    const size = Math.max(44, spriteSize * 32.5 / 128);
+    wakeButton.style.left = `${x}px`;
+    wakeButton.style.top = `${y}px`;
+    wakeButton.style.width = `${size}px`;
+    wakeButton.style.height = `${size}px`;
+  }
+
   mokoCtx.setTransform(1, 0, 0, 1, 0, 0);
   mokoCtx.clearRect(0, 0, W, H);
   if (visible) {
-    const box = body / .66;
     const sx = W / cw;
     const sy = H / ch;
     mokoCtx.setTransform(sx, 0, 0, sy, (cx - box / 2) * sx, (cy - box / 2) * sy);
@@ -421,14 +530,9 @@ for (const img of document.querySelectorAll<HTMLImageElement>(".shot img")) {
 // ── Try it ────────────────────────────────────────────────────────────────────
 
 const demo = $(".demo");
-const demoBox = $(".demo-box");
 const demoFrame = $<HTMLIFrameElement>(".demo-frame");
 // The island sits directly over the woodland scene.
-const DEMO_URL = `${import.meta.env.DEV ? "/demo.html" : "./demo.html"}?bg=transparent`;
-
-new ResizeObserver(() => {
-  demoBox.style.setProperty("--demo-scale", String(demoBox.clientWidth / 900));
-}).observe(demoBox);
+const DEMO_URL = `${import.meta.env.DEV ? "/demo.html" : "./demo.html"}?bg=transparent&site=1`;
 
 /** The moments under the demo: each plays now, live, on the island. */
 const playButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-play]")];
@@ -486,16 +590,47 @@ window.addEventListener("message", (e) => {
 
 // ── Sound ─────────────────────────────────────────────────────────────────────
 
-// One switch for the woodland ambience and
-// Moko's own sounds on top — his on this page (pokes, his greeting) and the
-// island's in the demo. Off until the visitor turns it on.
+// The header switch controls ambience, page interactions and the demo.
 
 const soundButton = $<HTMLButtonElement>(".nav-sound");
 const ambient = new Ambient();
+// click_001 from Kenney's CC0 Interface Sounds pack, lowered and converted to WAV.
+// https://kenney.nl/assets/interface-sounds
+const controlClick = new Audio();
+controlClick.preload = "none";
+controlClick.src = new URL("./audio/kenney-click.wav", import.meta.url).href;
 let soundOn = false;
 Sound.setEnabled(false);
-// The top of the app's slider: here his sounds sit on the bed, not on silence.
-Sound.setVolume(0.2);
+
+function playReaction(name: SoundName) {
+  if (!soundOn) return;
+  void Sound.preload().then(() => Sound.play(name));
+}
+
+function playControlClick() {
+  controlClick.currentTime = 0;
+  void controlClick.play().catch(() => {});
+}
+
+function resumeSiteSound() {
+  if (!soundOn) return;
+  ambient.resume();
+  // Until the context unlocks, skip mascot cues instead of queuing them up.
+  void Sound.resume()?.then(() => Sound.setEnabled(soundOn)).catch(() => {});
+}
+
+// Listen before a control can hide itself or set aria-disabled after activation.
+document.addEventListener("click", (event) => {
+  if (!soundOn || !(event.target instanceof Element)) return;
+  const control = event.target.closest("button, summary, a[href]");
+  if (control === soundButton) return;
+  if (event.isTrusted) resumeSiteSound();
+  if (!control || control.matches(":disabled, [aria-disabled='true'], .poke")) return;
+  playControlClick();
+}, { capture: true });
+document.addEventListener("keydown", (event) => {
+  if (event.isTrusted && event.target !== soundButton) resumeSiteSound();
+}, { capture: true });
 
 const SOUND_SCENES: Record<SceneName, AmbientScene> = {
   dawn: "sunset", forest: "clear", mycelium: "cloudy", golden: "golden", midnight: "night",
@@ -513,70 +648,67 @@ function tellDemoSound() {
 function setSound(on: boolean) {
   soundOn = on;
   soundButton.setAttribute("aria-pressed", String(on));
+  Sound.setVolume(on ? 0.2 : 0);
   if (on) {
     ambient.setScene(ambientScene(sentView));
     ambient.start();
-    void Sound.preload().then(() => Sound.resume());
+    void Sound.preload();
+    resumeSiteSound();
   } else {
+    Sound.setEnabled(false);
     ambient.stop();
+    controlClick.pause();
   }
-  Sound.setEnabled(on);
-  Sound.resume();
   tellDemoSound();
 }
 
-soundButton.addEventListener("click", () => setSound(!soundOn));
+soundButton.addEventListener("click", () => {
+  setSound(!soundOn);
+  if (soundOn) playControlClick();
+});
 
 // ── A little Moko napping in the footer ───────────────────────────────────────
 
 // He sleeps until the pointer comes near, watches it, and nods off again
 // once it has been still for a while. Drawn only while the footer is in view.
-function footerMoko(canvas: HTMLCanvasElement) {
+function footerMoko(button: HTMLButtonElement) {
   const napper = new BotEngine(true);
   napper.setState("sleeping", true);
+  const canvas = button.querySelector("canvas")!;
   const ctx = canvas.getContext("2d")!;
   const S = 100;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = S * dpr;
   canvas.height = S * dpr;
   let awakeUntil = 0;
-  let dizzyTill = 0;
   let shown = false;
   let loop = 0;
   let prev = performance.now();
-  napper.onDizzy = () => {
-    dizzyTill = performance.now() + 2600;
-    napper.setState("dizzy");
-  };
-  canvas.addEventListener("click", () => {
-    awakeUntil = performance.now() + 6000;
-    if (napper.state === "sleeping") napper.setState("idle");
-    napper.slap();
+  button.addEventListener("click", () => {
+    awakeUntil = performance.now() + 2200;
+    napper.setState("idle");
+    playReaction("yawn");
+    if (!still) napper.triggerEmote("wink", 1.5);
   });
   const tick = (now: number) => {
     loop = 0;
-    if (!shown) return;
+    if (!shown || document.visibilityState !== "visible") return;
     loop = requestAnimationFrame(tick);
     const dt = Math.min(0.05, (now - prev) / 1000);
     prev = now;
     const r = canvas.getBoundingClientRect();
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height * 0.6;
-    const near = pointer && Math.hypot(pointer.x - cx, pointer.y - cy) < 260 && now - pointer.at < 400;
+    const near = !still && pointer && !pointer.touch && Math.hypot(pointer.x - cx, pointer.y - cy) < 92 && now - pointer.at < 400;
     if (near) {
       if (napper.state === "sleeping") {
         napper.setState("idle");
         napper.triggerEmote("surprised", 0.9);
       }
-      awakeUntil = now + 4500;
+      awakeUntil = Math.max(awakeUntil, now + 1600);
     }
-    if (dizzyTill && now > dizzyTill) {
-      dizzyTill = 0;
-      napper.setState("idle");
-      napper.triggerEmote("happy");
-    }
-    if (!dizzyTill && napper.state === "idle" && now > awakeUntil) napper.setState("sleeping");
-    if (pointer) {
+    if (napper.state === "idle" && now > awakeUntil) napper.setState("sleeping");
+    if (!still && pointer) {
       napper.lookX = clamp((pointer.x - cx) / 220, -1, 1);
       napper.lookY = clamp((cy - pointer.y) / 160, -1, 1);
     }
@@ -587,38 +719,34 @@ function footerMoko(canvas: HTMLCanvasElement) {
     napper.particleOverhang = 22;
     napper.draw(ctx, S - 22, S);
   };
-  new IntersectionObserver(([e]) => {
-    shown = e.isIntersecting && document.visibilityState === "visible";
-    if (shown && !loop) {
+  const resume = () => {
+    if (shown && !loop && document.visibilityState === "visible") {
       prev = performance.now();
       loop = requestAnimationFrame(tick);
     }
-  }).observe(canvas);
+  };
+  new IntersectionObserver(([e]) => {
+    shown = e.isIntersecting;
+    resume();
+  }).observe(button);
+  document.addEventListener("visibilitychange", resume);
 }
 
-const napCanvas = document.querySelector<HTMLCanvasElement>(".foot-moko");
-if (napCanvas) footerMoko(napCanvas);
+footerMoko($<HTMLButtonElement>(".foot-moko"));
 
-// ── Moko's silhouette and his constellation ───────────────────────────────────
-
-// The header's mark, and the setup's last screen under "Give Moko a star":
-// every star lit, his eyes open (src/hub/constellation.ts, as in the app).
 document.querySelector(".brand-mark")?.append(mokoMark(28));
-document.querySelector(".star-moko")?.append(
-  constellation(260, 210, { done: [true, true, true, true, true, true, true], current: -1, big: true }),
-);
 
 // ── Go ────────────────────────────────────────────────────────────────────────
 
 resize();
 const initial = scrollState();
 sentView = initial.view;
+setSound(true);
 mood = initial.mood;
 activeStep = initial.step;
 engine.setState(mood, true);
 forest.draw(initial.view, !still);
 setTone(initial.view);
 mokoCanvas.classList.add("on");
-$(".forest-note").classList.add("on");
 if (!still) setTimeout(() => engine.greet(), 500);
 updateRunning();

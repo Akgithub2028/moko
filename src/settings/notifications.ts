@@ -5,13 +5,14 @@
 // Linux, the other apps' notifications are a switch (src-tauri/src/notify.rs).
 
 import { Bridge } from "../core/bridge";
+import { downloadUrl } from "../core/downloads";
 import { SHOW_CHOICES } from "../core/notifications";
 import { toggle } from "../hub/ui";
 import { t } from "../i18n/i18n";
 import { clear, h } from "../views/dom";
 import { statusDot } from "./parts";
 
-const RELEASES = "https://github.com/Akgithub2028/moko/releases/latest";
+const EXTENSION = downloadUrl("Moko-for-Chrome.zip");
 
 export interface NotificationPrefs {
   /** How long a notification shows, in seconds; 0 until opened or dismissed. */
@@ -73,7 +74,9 @@ export function notificationsSection(prefs: NotificationPrefs): HTMLElement {
         text: t("Then add the extension: unzip Moko-for-Chrome.zip from the latest release, open chrome://extensions, turn on Developer mode and choose Load unpacked."),
       }),
       h("div", { class: "row" },
-        h("button", { text: t("Get the extension"), onclick: () => void Bridge.openUrl(RELEASES) }),
+        h("button", { text: t("Get the extension"), disabled: !EXTENSION, onclick: () => {
+          if (EXTENSION) void Bridge.openUrl(EXTENSION);
+        } }),
       ),
     );
   }

@@ -4,9 +4,6 @@
 
 **A little orange mushroom at the top of your screen. It watches your AI coding agents, asks before anything runs, and looks after the small things of your day.**
 
-**[Website](https://akgithub2028.github.io/moko/)** ·
-**[Try it in your browser](https://akgithub2028.github.io/moko/#try)** ·
-**[Download](https://github.com/Akgithub2028/moko/releases/latest)** ·
 **[Changelog](CHANGELOG.md)**
 
 </div>
@@ -18,8 +15,8 @@ rest of the time. Around that it keeps your timers, your clipboard and your
 dropped files, takes your dictation, notes your calls, answers « OK Moko », and
 paints your desktop with a sky that follows the real sun.
 
-You don't need to code to use it. It is free, open source, has no telemetry and
-no account, and can run entirely on your own computer.
+You don't need to code to use it. Moko has no telemetry and no account, and
+can run entirely on your own computer.
 
 ## Contents
 
@@ -34,7 +31,7 @@ no account, and can run entirely on your own computer.
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - [How it works](#how-it-works)
 - [Development](#development)
-- [Contributing](#contributing)
+- [Release candidates](#release-candidates)
 - [Credits](#credits)
 - [License](#license)
 
@@ -60,14 +57,15 @@ no account, and can run entirely on your own computer.
 - **Answer from anywhere.** Claude Code's questions show their options right in the island.
 - **Your spending.** A Finance pill on two plain files you own, with « OK Moko, I spent 12 euros on lunch ».
 
-The [website](https://akgithub2028.github.io/moko/#try) runs the real island
+The landing page runs the real island
 in demo mode, with forest ambience that follows Moko's mood. The app has the same demo:
 **Settings → General → Try demo mode**.
 
 ## Install
 
-Every build is on the
-[latest release](https://github.com/Akgithub2028/moko/releases/latest) page.
+When the desktop release is available, the landing page will link directly to
+the public installer files. Open the downloaded installer or Linux package
+to install Moko.
 
 | System | Package |
 |---|---|
@@ -95,9 +93,7 @@ sha256sum -c --ignore-missing SHA256SUMS
 **Updates.** On Windows and with the AppImage, Moko can update itself: the
 check is opt-in, updates are signed, and one installs only when you click. With
 the `.deb` or `.rpm`, Moko tells you a new version is out and you install it
-from the release page.
-
-You can also [build it from source](#development).
+from the public download host.
 
 ## Getting started
 
@@ -334,33 +330,40 @@ npm run site:dev # the website (site/); site:build writes site-dist/
 `npx vite` serves the front end in a browser: `demo.html` plays the demo, and
 `dev/` has preview pages (`cloud-preview.html`, `sky-preview.html`…).
 
-Releases are built by GitHub Actions when a version tag is pushed
-(`.github/workflows/release.yml`). Versions follow
-[Semantic Versioning](https://semver.org), and every change is in the
-[changelog](CHANGELOG.md).
+## Release candidates
 
-Signed in-app updates use the repository secret `TAURI_SIGNING_PRIVATE_KEY`
-and the matching repository variable `TAURI_UPDATER_PUBLIC_KEY`.
+Push an `rc/` branch to start the **Release candidate** workflow, or run it
+manually from Actions once the workflow is on the default branch. It tests
+and builds Windows x64 and Linux x86-64 and stores the installers, browser
+extension ZIP, checksums, and release notes as private Actions artifacts.
+The version in `src-tauri/tauri.conf.json` must have a matching section in
+[CHANGELOG.md](CHANGELOG.md).
 
-## Contributing
+To prepare a public build, set the repository variable `MOKO_DOWNLOAD_BASE_URL`
+to the HTTPS directory that will serve the downloads, such as
+`https://downloads.example.com/moko/`. Build with this URL before distributing
+installers so the app's links work. For signed updates, also configure the
+`TAURI_SIGNING_PRIVATE_KEY` secret and matching `TAURI_UPDATER_PUBLIC_KEY` variable,
+then run the workflow manually with **sign_updates** enabled.
 
-Issues and pull requests are welcome. For anything large, open an issue first
-so we can agree on the shape of it.
+The combined `moko-downloads` artifact contains versioned files under
+`v<version>/` and stable download names under `latest/`. After testing a
+candidate, upload the versioned directory to the public host first. Then
+upload the stable installers, `SHA256SUMS`, `Moko-for-Chrome.zip`, and release
+notes. A signed candidate includes `latest/latest.json`; publish it last, after
+its signed package URLs are reachable. Point the landing page's download buttons
+straight at the package files under `latest/`.
 
-Before you open a pull request:
+## Internal development
 
-- Run the tests: `npm test && npx tsc --noEmit && cargo test --workspace`.
-- Put every new interface string in `src/i18n/` in all 10 languages.
-- Add a line to [`CHANGELOG.md`](CHANGELOG.md) for anything a user would notice.
-- Keep the project's rules, written out in [`CLAUDE.md`](CLAUDE.md): no
-  telemetry, keys only in the OS keychain, never block an agent, nothing
-  approved or sent without the user's click.
-- Art and sounds are generated in code. Please do not add any from elsewhere.
+- Run the TypeScript and Rust tests before merging.
+- Put new interface strings in `src/i18n/` in all 10 languages.
+- Add user-facing changes to [CHANGELOG.md](CHANGELOG.md).
+- Follow the project's rules in [CLAUDE.md](CLAUDE.md).
 
 ## Credits
 
-Moko is maintained by [Akgithub2028](https://github.com/Akgithub2028).
-See the [MIT license](LICENSE) for copyright and license notices.
+See [LICENSE](LICENSE) for the retained Moko, Ciel, and Coucou copyright and MIT notices.
 
 Speech recognition uses NVIDIA's Parakeet through
 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Weather comes from
@@ -376,4 +379,5 @@ your system's reduced-motion setting.
 
 ## License
 
-[MIT](LICENSE).
+Moko is developed in a private repository. The [MIT notices](LICENSE) for the
+code from Moko, Ciel, and Coucou are retained and bundled with the downloads.

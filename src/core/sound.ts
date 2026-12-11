@@ -104,7 +104,7 @@ class SoundEngine {
       window.clearTimeout(this.idleTimer);
       this.idleTimer = null;
     }
-    void this.ctx?.resume();
+    return this.ctx?.resume();
   }
 
   /**

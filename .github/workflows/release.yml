@@ -1,54 +1,29 @@
-name: Release
+name: Release candidate
 
-# Pushing a version tag (v0.1.0, v0.2.0…) builds the Windows installers and the
-# Linux packages, then publishes them as a GitHub release, with SHA256SUMS and
-# the changelog's section for that version as the notes. The tag must match the
-# version in src-tauri/tauri.conf.json. A release that already exists (published
-# by hand from a local build, which creates its tag) is left as it is.
-
+# A candidate is an Actions artifact in the private repository. Publishing
+# installers to the public download host is a separate release step.
 on:
   push:
-    tags: ["v*"]
+    branches: ['rc/**']
+  workflow_dispatch:
+    inputs:
+      sign_updates:
+        description: Build signed updater packages using the configured public download host
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  MOKO_DOWNLOAD_BASE_URL: ${{ vars.MOKO_DOWNLOAD_BASE_URL }}
+  MOKO_SIGN_UPDATES: ${{ inputs.sign_updates || false }}
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    outputs:
-      released: ${{ steps.look.outputs.released }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - id: look
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "released=true" >> "$GITHUB_OUTPUT"
-            echo "$GITHUB_REF_NAME is already released: nothing to build."
-          else
-            echo "released=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: The tag matches the app's version
-        run: |
-          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME doesn't match version $version in tauri.conf.json"
-            exit 1
-          fi
-
   build:
-    needs: check
-    if: needs.check.outputs.released != 'true'
     strategy:
+      fail-fast: false
       matrix:
-        # Linux builds on the oldest supported Ubuntu, so the packages run on
-        # any glibc from 22.04 on.
         os: [windows-latest, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     steps:
@@ -56,9 +31,15 @@ jobs:
         with:
           persist-credentials: false
 
-      # WebKitGTK and the libraries the app links (tray, layer-shell, audio,
-      # Secret Service); patchelf for the AppImage's media plugin.
-      - name: Linux libraries
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install stable Rust
+        run: rustup update stable --no-self-update
+
+      - name: Linux build libraries
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
@@ -66,69 +47,42 @@ jobs:
             librsvg2-dev libxdo-dev libasound2-dev libpulse-dev libdbus-1-dev \
             libgtk-layer-shell-dev patchelf
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Cache cargo
-        uses: actions/cache@v6
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            target
-          key: moko-release-cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: moko-release-cargo-${{ runner.os }}-
+          key: moko-candidate-cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
 
-      - name: Type check
-        run: npx tsc --noEmit
+      # Tauri's build script expects the bundled relay before compiling the app.
+      - run: cargo +stable build --release --locked -p moko-hook
+      - run: cargo +stable test --workspace --locked
 
-      - name: Front-end tests
-        run: npm test
-
-      # The app bundles target/release/moko-hook(.exe); its build script needs it first.
-      - name: Build the relay
-        run: cargo build --release -p moko-hook
-
-      - name: Rust tests
-        run: cargo test --workspace --locked
-
-      # Configure signed updates only when this repository supplies both keys.
-      - name: Build the packages
-        shell: bash
+      - name: Build installers
         env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          TAURI_UPDATER_PUBLIC_KEY: ${{ vars.TAURI_UPDATER_PUBLIC_KEY }}
+          RUSTUP_TOOLCHAIN: stable
+          TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.sign_updates && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.sign_updates && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
+          TAURI_UPDATER_PUBLIC_KEY: ${{ inputs.sign_updates && vars.TAURI_UPDATER_PUBLIC_KEY || '' }}
+        shell: bash
         run: |
-          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ] && [ -z "$TAURI_UPDATER_PUBLIC_KEY" ]; then
-            npm run pack
-          elif [ -z "$TAURI_SIGNING_PRIVATE_KEY" ] || [ -z "$TAURI_UPDATER_PUBLIC_KEY" ]; then
-            echo "::error::Set both TAURI_SIGNING_PRIVATE_KEY and TAURI_UPDATER_PUBLIC_KEY to build signed updates."
+          if [[ "$MOKO_SIGN_UPDATES" == true && ( -z "$TAURI_SIGNING_PRIVATE_KEY" || -z "$TAURI_UPDATER_PUBLIC_KEY" || -z "$MOKO_DOWNLOAD_BASE_URL" ) ]]; then
+            echo "::error::Signed candidates require both updater keys and MOKO_DOWNLOAD_BASE_URL."
             exit 1
-          else
-            node <<'JS'
-            const fs = require('node:fs');
-            const path = 'src-tauri/tauri.updater.conf.json';
-            const config = JSON.parse(fs.readFileSync(path, 'utf8'));
-            config.plugins = { updater: { pubkey: process.env.TAURI_UPDATER_PUBLIC_KEY } };
-            fs.writeFileSync(path, JSON.stringify(config));
-            JS
-            npx tauri build --config src-tauri/tauri.updater.conf.json
-            node scripts/pack.mjs
           fi
+          npm run pack
 
       - uses: actions/upload-artifact@v5
         with:
-          name: packages-${{ runner.os }}
+          name: moko-candidate-${{ runner.os }}
           path: release/*
           if-no-files-found: error
 
-  publish:
+  downloads:
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -136,70 +90,28 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
       - uses: actions/download-artifact@v6
         with:
-          pattern: packages-*
-          path: release
+          pattern: moko-candidate-*
           merge-multiple: true
+          path: release
 
-      # The extension that brings websites' notifications to the island; loaded
-      # unpacked from this zip (Settings → Integrations → Notifications).
-      - name: Moko for Chrome
+      - name: Package the browser extension
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          (cd extension && zip -r -X "../release/Moko-for-Chrome-$version.zip" .)
-          cp "release/Moko-for-Chrome-$version.zip" release/Moko-for-Chrome.zip
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          artifact="$PWD/release/Moko-for-Chrome-$version.zip"
+          (cd extension && zip -r -X "$artifact" .)
+          zip -X "$artifact" LICENSE
 
-      - name: Checksums and release notes
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          cd release
-          sha256sum *"-$version"* > SHA256SUMS
-          cat SHA256SUMS
-          cd ..
-          # The lines between "## [<version>]" and the next "## [" (or the links),
-          # then one line per paragraph and list item, an item under another
-          # keeping its indent: GitHub shows every line break.
-          awk -v head="## [$version]" '
-            index($0, head) == 1 { on = 1; next }
-            on && (index($0, "## [") == 1 || index($0, "[") == 1 && index($0, "]: ") > 0) { exit }
-            on { print }
-          ' CHANGELOG.md | awk '
-            /^$/ || /^#/ { if (buf != "") print buf; buf = ""; print; next }
-            /^ *- / { if (buf != "") print buf; buf = $0; next }
-            { line = $0; sub(/^ +/, "", line); buf = (buf == "" ? line : buf " " line) }
-            END { if (buf != "") print buf }
-          ' > release-notes.md
-          {
-            echo
-            echo "**Try it first in your browser:** https://akgithub2028.github.io/moko/#try"
-            echo
-            echo "**Windows will warn you the first time:** the installer isn't code-signed yet. Click **More info**, then **Run anyway**. Check a download with \`SHA256SUMS\`."
-            echo
-            echo "**Linux:** the \`.deb\` (Debian, Ubuntu 22.04+), the \`.rpm\` (Fedora) or the AppImage (anywhere else)."
-            echo
-            echo "**Moko for Chrome:** \`Moko-for-Chrome.zip\` brings websites' notifications (Chrome, Edge, Brave) to the island. Connect it in Settings → Integrations → Notifications, then load it unpacked in \`chrome://extensions\`."
-          } >> release-notes.md
-          cat release-notes.md
+      - name: Stage direct downloads and checksums
+        run: node scripts/stage-downloads.mjs
 
-      # What Moko's updater reads from the latest release, when the build signed
-      # the packages.
-      - name: Updates
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          if ls release/*.sig > /dev/null 2>&1; then
-            node scripts/latest-json.mjs "$version" release release-notes.md > release/latest.json
-            cat release/latest.json
-          else
-            echo "No signed package: this release has no in-app update."
-          fi
-
-      - name: Publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" \
-            --title "Moko $version" \
-            --notes-file release-notes.md \
-            release/*
+      - uses: actions/upload-artifact@v5
+        with:
+          name: moko-downloads-${{ github.run_number }}
+          path: downloads/
+          if-no-files-found: error

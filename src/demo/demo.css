@@ -103,3 +103,27 @@ html.moko-demo:not([data-bg="transparent"]) body::before {
 .demo-sound[aria-pressed="true"] {
   color: var(--ink, #f5f6f8);
 }
+
+/* The landing-page embed uses its actual width so the controls keep their size. */
+@media (max-width: 663px) {
+  html[data-site-demo] #header { height: 44px; flex-basis: 44px; }
+  html[data-site-demo] .tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-left: 8px;
+  }
+  html[data-site-demo] .tab { flex: 0 0 36px; height: 40px; }
+  html[data-site-demo] .header-clock,
+  html[data-site-demo] .plan-pills { display: none; }
+  html[data-site-demo] .header-actions { gap: 2px; padding-right: 8px; }
+  html[data-site-demo] .header-actions button { min-width: 28px; min-height: 40px; }
+  html[data-site-demo] .overview > .left { flex: 2 1 0; width: auto; }
+  html[data-site-demo] .overview > .right { flex: 1 1 0; }
+  html[data-site-demo] .overview.solo > .left { flex: 1 1 auto; }
+  html[data-site-demo] .stack { padding-right: 10px !important; padding-left: 94px !important; }
+  html[data-site-demo] .stack .code { white-space: normal; overflow-wrap: anywhere; padding-inline: 8px; }
+  html[data-site-demo] .actions .btn { min-height: 44px; padding-inline: 9px; }
+  html[data-site-demo] .actions .kbd { display: none; }
+}

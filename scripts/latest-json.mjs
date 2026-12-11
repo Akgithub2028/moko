@@ -2,13 +2,14 @@
 // release workflow from the signatures the build left next to the packages
 // (scripts/pack.mjs): the version, its notes, and for each platform the package
 // and its signature. Windows gets the installer (an MSI install, the MSI), Linux
-// the AppImage — a .deb or .rpm is only told, and sent to the release page.
+// the AppImage — a .deb or .rpm is only told, and offered a manual download.
 //
 // usage: node scripts/latest-json.mjs <version> <release dir> [notes file] > latest.json
 
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { downloadBase } from "./download-base.mjs";
 
 /** Each package the updater installs, and the platform keys that pick it. */
 const PACKAGES = [
@@ -22,13 +23,15 @@ const PACKAGES = [
  * text). A package without its signature is left out: the updater would
  * refuse it anyway.
  */
-export function latestJson({ version, repo, notes, date, sigs }) {
+export function latestJson({ version, base, notes, date, sigs }) {
+  const root = downloadBase(base);
+  if (!root) throw new Error("MOKO_DOWNLOAD_BASE_URL is required for latest.json.");
   const platforms = {};
   for (const { keys, file } of PACKAGES) {
     const name = file(version);
     const signature = sigs[`${name}.sig`]?.trim();
     if (!signature) continue;
-    const url = `https://github.com/${repo}/releases/download/v${version}/${name}`;
+    const url = new URL(`v${version}/${name}`, root).href;
     for (const key of keys) platforms[key] = { signature, url };
   }
   return { version, notes, pub_date: date, platforms };
@@ -46,7 +49,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   }
   const json = latestJson({
     version,
-    repo: process.env.GITHUB_REPOSITORY || "Akgithub2028/moko",
+    base: process.env.MOKO_DOWNLOAD_BASE_URL,
     notes: notesFile ? readFileSync(notesFile, "utf8").trim() : "",
     date: new Date().toISOString(),
     sigs,

@@ -20,7 +20,7 @@ use crate::i18n::{t, tf};
 pub const THEMES: [&str; 7] = ["clear", "cloudy", "golden", "sunset", "night", "space", "storm"];
 
 const USER_AGENT: &str =
-    concat!("Moko/", env!("CARGO_PKG_VERSION"), " (desktop wallpaper photos; https://github.com/Akgithub2028/moko)");
+    concat!("Moko/", env!("CARGO_PKG_VERSION"), " (desktop wallpaper photos)");
 /// Landscape only, and sharp enough for a large screen.
 const MIN_WIDTH: u32 = 2560;
 const MIN_RATIO: f64 = 1.3;

@@ -14,7 +14,7 @@ setLanguage("en");
 test("latest.json: each signed package under the keys that pick it, nothing unsigned", () => {
   const json = latestJson({
     version: "0.2.7",
-    repo: "Akgithub2028/moko",
+    base: "https://downloads.example.com/moko",
     notes: "What changed",
     date: "2026-10-21T10:00:00.000Z",
     sigs: {
@@ -24,7 +24,7 @@ test("latest.json: each signed package under the keys that pick it, nothing unsi
   });
   assert.equal(json.version, "0.2.7");
   assert.equal(json.pub_date, "2026-10-21T10:00:00.000Z");
-  const exe = "https://github.com/Akgithub2028/moko/releases/download/v0.2.7/Moko-Windows-0.2.7-setup.exe";
+  const exe = "https://downloads.example.com/moko/v0.2.7/Moko-Windows-0.2.7-setup.exe";
   assert.deepEqual(json.platforms["windows-x86_64"], { signature: "dW50cnVzdGVkIGNvbW1lbnQ=", url: exe });
   assert.deepEqual(json.platforms["windows-x86_64-nsis"], json.platforms["windows-x86_64"]);
   assert.equal(json.platforms["linux-x86_64-appimage"].url.endsWith("/v0.2.7/Moko-Linux-0.2.7-x86_64.AppImage"), true);
@@ -44,4 +44,10 @@ test("Settings says where the updates stand", () => {
   assert.equal(updateLine(status({ busy: true, progress: 0.426 })), "Downloading… 43%");
   assert.equal(updateLine(status({ error: "network down" })), "Something went wrong: network down");
   assert.match(updateLine(status({ ready: false })), /can't update itself/);
+});
+
+test("latest.json rejects a GitHub download base", () => {
+  assert.throws(() => latestJson({
+    version: "0.2.7", base: "https://github.com/example/private", sigs: {},
+  }), /outside GitHub/);
 });

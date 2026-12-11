@@ -1,7 +1,7 @@
 // Canvas animation for Moko and the game characters. The engine manages
 // poses, easing, particles, pointer-following eyes, and expressions.
 
-import { paintMoko, paintReactiveMoko, mokoCanvasImage } from "../moko/canvas";
+import { paintMoko, paintReactiveMoko, mokoCanvasImage, type MokoArt } from "../moko/canvas";
 import { mokoMood } from "../moko/state";
 import { Ease, lerp, type EaseFn } from "../core/anim";
 import { Sound } from "../core/sound";
@@ -832,7 +832,7 @@ export class BotEngine {
    * Draws hands, body, blush, eyes, mouth, badge and particles into a canvas of
    * `w`×`h` CSS pixels (the caller has already applied the DPR transform).
    */
-  draw(x: CanvasRenderingContext2D, W: number, H: number) {
+  draw(x: CanvasRenderingContext2D, W: number, H: number, art?: MokoArt) {
     const R = W * 0.3;
     const rx = R * 1.14;
     const ry = R * 0.88;
@@ -846,11 +846,14 @@ export class BotEngine {
         x.rotate(this.tilt);
         x.scale(this.sx, this.sy);
       }
-      const state = this.state === "idle" && !still ? "neutral" : mokoMood(this.state);
+      const state = this.state === "idle" && (!still || art?.grumpy) ? "neutral" : mokoMood(this.state);
       const size = R * 2.62;
-      const painted = still ? paintMoko(x, state, size) : paintReactiveMoko(x, state, size, {
-        gazeX: this.yaw, gazeY: -this.pitch, open: this.open, expression: this.currentEye(),
-      });
+      const painted = still && !art?.questionBadge && !art?.closedLaptop && !art?.grumpy
+        ? paintMoko(x, state, size)
+        : paintReactiveMoko(x, state, size, {
+          gazeX: still ? 0 : this.yaw, gazeY: still ? 0 : -this.pitch,
+          open: still ? 1 : this.open, expression: still ? this.cfg.eye : this.currentEye(),
+        }, art);
       x.restore();
       if (painted) {
         if (!still) this.drawParticles(x, R, cx, cy);
