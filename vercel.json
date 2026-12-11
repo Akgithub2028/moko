@@ -2,6 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "npm run site:build",
-  "outputDirectory": "site-dist"
+  "buildCommand": "MOKO_SITE_RELEASE_REDIRECTS=1 npm run site:build",
+  "outputDirectory": "site-dist",
+  "redirects": [
+    {
+      "source": "/downloads/:tag/:asset",
+      "destination": "https://github.com/Akgithub2028/moko-releases/releases/download/:tag/:asset",
+      "permanent": false
+    }
+  ]
 }

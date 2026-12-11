@@ -23,7 +23,10 @@ function releaseLinks(): Plugin {
   const { version } = JSON.parse(readFileSync(resolve(__dirname, "src-tauri/tauri.conf.json"), "utf8"));
   const publicBase = downloadBase();
   const local = !process.env.VERCEL && process.env.MOKO_SITE_LOCAL_DOWNLOADS === "1";
-  const base = publicBase ? versionDownloadBase(publicBase, version).href : local ? "./downloads/" : undefined;
+  const redirects = process.env.VERCEL && process.env.MOKO_SITE_RELEASE_REDIRECTS === "1";
+  const base = publicBase ? versionDownloadBase(publicBase, version).href
+    : redirects ? `./downloads/v${version}/`
+    : local ? "./downloads/" : undefined;
 
   return {
     name: "moko-release-links",

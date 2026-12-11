@@ -355,10 +355,10 @@ downloads repository, for example
 `node scripts/draft-release.mjs <owner>/moko-releases downloads`. Review and
 publish the draft after testing. Signed builds use `latest.json` from the same release.
 
-Once the release is public, set the same `MOKO_DOWNLOAD_BASE_URL` in the
-Vercel project's Production environment. The next production build generates
-direct download links for the version in `src-tauri/tauri.conf.json`.
-With the variable unset, the site shows release status and the browser demo link.
+The Vercel build links to the version in `src-tauri/tauri.conf.json` through
+the download redirects in `vercel.json`. Publish that version's assets before
+deploying a version bump. Other site builds show the release status and browser
+demo link unless `MOKO_DOWNLOAD_BASE_URL` is set.
 
 ## Internal development
 
