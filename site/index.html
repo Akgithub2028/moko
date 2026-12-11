@@ -1,28 +1,14 @@
 <!doctype html>
-<html lang="en" data-tone="light" data-os="windows">
+<html lang="en" data-tone="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <script>
-      // Which download comes first (data-os on <html>, read by style.css), set
-      // before anything is drawn: this device's, Windows or Linux; both for a
-      // Mac, a phone or anything else. Without script, Windows.
-      (function () {
-        var ua = navigator.userAgent;
-        var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
-        var os = /android|cros|iphone|ipad/i.test(ua) || /android|chrome os|iphone|ipad|mac/i.test(p)
-          ? "other"
-          : /win/i.test(p) ? "windows" : /linux/i.test(p) || /linux|x11/i.test(ua) ? "linux" : "other";
-        document.documentElement.setAttribute("data-os", os);
-      })();
-    </script>
     <title>Moko · your coding agents at a glance</title>
     <meta
       name="description"
-      content="Moko is an orange mushroom at the top of your screen. He answers Claude Code, Codex, Cursor and Gemini CLI, keeps what you copy and the files you drop, rings your timers, says the weather and types what you say, offline. Free and open source, for Windows and Linux."
+      content="Moko is an orange mushroom at the top of your screen. He answers Claude Code, Codex, Cursor and Gemini CLI, keeps what you copy and the files you drop, rings your timers, says the weather and types what you say, offline. For Windows and Linux."
     />
-    <meta name="theme-color" content="#000000" />
-    <link rel="canonical" href="https://akgithub2028.github.io/moko/" />
+    <meta name="theme-color" content="#fff8eb" />
     <link rel="icon" type="image/png" sizes="32x32" href="../src-tauri/icons/32x32.png" />
     <link rel="apple-touch-icon" href="../src-tauri/icons/128x128@2x.png" />
 
@@ -31,10 +17,8 @@
     <meta property="og:title" content="Moko · your coding agents at a glance" />
     <meta
       property="og:description"
-      content="Answer your coding agents, keep your clipboard, files and timers, dictate offline and say « OK Moko ». Free and open source, for Windows and Linux."
+      content="Answer your coding agents, keep your clipboard, files and timers, dictate offline and say « OK Moko ». For Windows and Linux."
     />
-    <meta property="og:url" content="https://akgithub2028.github.io/moko/" />
-    <meta property="og:image" content="https://akgithub2028.github.io/moko/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -43,15 +27,19 @@
     <meta name="twitter:title" content="Moko · your coding agents at a glance" />
     <meta
       name="twitter:description"
-      content="Answer your coding agents, keep your clipboard, files and timers, dictate offline and say « OK Moko ». Free and open source, for Windows and Linux."
+      content="Answer your coding agents, keep your clipboard, files and timers, dictate offline and say « OK Moko ». For Windows and Linux."
     />
-    <meta name="twitter:image" content="https://akgithub2028.github.io/moko/og.jpg" />
     <meta name="twitter:image:alt" content="Moko, a smiling orange mushroom in the woodland" />
 
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./main.ts"></script>
   </head>
   <body>
+    <div class="welcome" aria-hidden="true">
+      <img src="../moko-assets/states/png/128/idle.png" width="112" height="112" alt="" />
+      <p>Say hi to Moko</p>
+    </div>
+
     <a class="skip" href="#features">Skip to the features</a>
 
     <header class="top">
@@ -62,8 +50,8 @@
       <nav aria-label="Sections">
         <a class="nav-link" href="#features">Features</a>
         <a class="nav-link" href="#try">Try it</a>
-        <a class="nav-link" href="#install">Install</a>
-        <button type="button" class="nav-sound" aria-pressed="false" title="Forest ambience and Moko’s sounds">
+        <a class="nav-link" href="./releases.html">Downloads</a>
+        <button type="button" class="nav-sound" aria-pressed="true" title="Forest ambience and Moko’s sounds">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
             <g class="snd-off"><path d="m16 9.5 5 5m0-5-5 5" /></g>
@@ -71,15 +59,8 @@
           </svg>
           <span>Sound</span>
         </button>
-        <a class="nav-gh" href="https://github.com/Akgithub2028/moko" aria-label="Moko on GitHub">
-          <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><use href="#i-github" /></svg>
-          <span>GitHub</span>
-        </a>
       </nav>
     </header>
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></symbol>
-    </svg>
 
     <main id="top">
       <!-- The woodland and Moko stay put while the sections
@@ -92,7 +73,13 @@
             </div>
           </div>
           <canvas class="moko-layer" aria-hidden="true"></canvas>
-          <button class="poke" type="button" aria-label="Poke Moko"></button>
+          <button class="poke" type="button" aria-label="Say hi to Moko"></button>
+          <button class="wake-moko" type="button" aria-label="Wake Moko" title="Wake Moko" hidden></button>
+          <button class="question-moko" type="button" aria-label="Make Moko dizzy" title="Make Moko dizzy" hidden></button>
+          <div class="stage-decisions" role="group" aria-label="Answer Moko’s demo request" hidden>
+            <button type="button" data-decision="allow" aria-label="Allow demo command" title="Allow"></button>
+            <button type="button" data-decision="deny" aria-label="Deny demo command" title="Deny"></button>
+          </div>
         </div>
 
         <section class="step hero" data-scene="forest" data-mood="idle" aria-labelledby="hero-title">
@@ -100,28 +87,11 @@
             <h1 id="hero-title" class="wordmark">Moko</h1>
             <p class="tagline">A little orange mushroom at the top of your screen, for your coding agents and the rest of your&nbsp;day.</p>
             <div class="cta">
-              <a class="btn btn-primary" data-react="love" data-os-show="windows other" href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Windows-setup.exe">
-                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16.5h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                Download for Windows
-              </a>
-              <a class="btn btn-primary" data-react="love" data-os-show="linux other" href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Linux-x86_64.AppImage">
-                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16.5h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                Download for Linux
-              </a>
-              <a class="btn btn-ghost" data-react="wink" href="https://github.com/Akgithub2028/moko">
-                <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><use href="#i-github" /></svg>
-                GitHub
-              </a>
+              <a class="btn btn-primary" data-react="love" href="./releases.html">Get Moko</a>
+              <a class="btn btn-ghost" data-react="wink" href="#try">Try it</a>
             </div>
-            <p class="fine" data-os-show="windows">Windows 10 and 11 · also for Linux: <a href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Linux-amd64.deb">.deb</a> · <a href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Linux-x86_64.rpm">.rpm</a> · <a href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Linux-x86_64.AppImage">AppImage</a></p>
-            <p class="fine" data-os-show="linux">The AppImage runs anywhere · or the <a href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Linux-amd64.deb">.deb</a> (Debian, Ubuntu) · <a href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Linux-x86_64.rpm">.rpm</a> (Fedora) · <a href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Windows-setup.exe">Windows</a></p>
-            <p class="fine" data-os-show="other">For Windows 10 and 11, and Linux: <a href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Linux-amd64.deb">.deb</a> · <a href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Linux-x86_64.rpm">.rpm</a></p>
+            <p class="fine">For Windows 10 and 11 and Linux.</p>
           </div>
-
-          <p class="forest-note">
-            <span class="forest-glyph" aria-hidden="true"></span>
-            <span class="forest-line">Moko’s woodland</span>
-          </p>
 
           <a class="scroll-cue" href="#features" aria-label="Scroll to the features">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -137,16 +107,33 @@
               runs, step by step, with the diff of every file, and does a happy little jump when it's done.
             </p>
             <ul class="chips" aria-label="Some of the agents Moko watches">
-              <li>Claude Code</li><li>Codex</li><li>Cursor</li><li>Gemini CLI</li><li>Copilot CLI</li><li>OpenCode</li><li>Amp</li>
+              <li><button type="button">Claude Code</button></li>
+              <li><button type="button">Codex</button></li>
+              <li><button type="button">Cursor</button></li>
+              <li><button type="button">Gemini CLI</button></li>
+              <li><button type="button">Copilot CLI</button></li>
+              <li><button type="button">OpenCode</button></li>
+              <li><button type="button">Amp</button></li>
             </ul>
-            <figure class="shot">
-              <img data-shot="agents" src="./shots/agents.jpg" loading="lazy" decoding="async"
-                alt="Moko's island showing Claude Code writing to retry.test.ts and adding 15 lines" />
-            </figure>
+            <div class="feature-preview">
+              <div class="preview-heading">
+                <span class="preview-indicator" aria-hidden="true"></span>
+                <strong>Claude Code</strong>
+                <span class="preview-project" data-demo-project></span>
+              </div>
+              <div class="preview-file">
+                <code data-diff-name></code>
+                <span class="diff-count" data-diff-count></span>
+              </div>
+              <details class="preview-diff">
+                <summary>Show diff</summary>
+                <pre tabindex="0" aria-label="Sample file changes"><code data-diff-lines></code></pre>
+              </details>
+            </div>
           </article>
         </section>
 
-        <section class="step feature" data-scene="golden" data-mood="approval" aria-labelledby="f-approval">
+        <section class="step feature" id="approval" data-scene="golden" data-mood="approval" aria-labelledby="f-approval">
           <article class="card">
             <p class="kicker">Before anything runs</p>
             <h2 id="f-approval">Nothing runs without your OK.</h2>
@@ -155,10 +142,19 @@
               <b>Allow</b>. Moko never says yes on his own, and if he isn't running, your agent simply asks in its
               terminal as usual.
             </p>
-            <figure class="shot">
-              <img data-shot="approval" src="./shots/approval.jpg" loading="lazy" decoding="async"
-                alt="A permission request in the island: the command an agent wants to run, with Deny and Allow buttons" />
-            </figure>
+            <div class="feature-preview approval-preview" data-phase="waiting">
+              <div class="preview-heading">
+                <span class="preview-moko" aria-hidden="true"></span>
+                <strong>Demo request</strong>
+              </div>
+              <code class="preview-command" data-demo-command></code>
+              <p class="preview-status" role="status">Run the sample tests?</p>
+              <div class="preview-actions">
+                <button type="button" data-decision="allow"><span aria-hidden="true">✓</span> Allow</button>
+                <button type="button" data-decision="deny"><span aria-hidden="true">×</span> Deny</button>
+                <button type="button" data-reset-preview hidden>Try again</button>
+              </div>
+            </div>
           </article>
         </section>
 
@@ -173,7 +169,13 @@
               counting down, Mic off, the line of the song playing.
             </p>
             <ul class="chips" aria-label="The tools">
-              <li>Timers</li><li>Focus</li><li>Clipboard</li><li>Shelf</li><li>Controls</li><li>Weather</li><li>Lyrics</li>
+              <li><button type="button">Timers</button></li>
+              <li><button type="button">Focus</button></li>
+              <li><button type="button">Clipboard</button></li>
+              <li><button type="button">Shelf</button></li>
+              <li><button type="button">Controls</button></li>
+              <li><button type="button">Weather</button></li>
+              <li><button type="button">Lyrics</button></li>
             </ul>
             <figure class="shot">
               <img data-shot="tools" src="./shots/tools.jpg" loading="lazy" decoding="async"
@@ -194,7 +196,13 @@
               of the screen. Off by default.
             </p>
             <ul class="chips" aria-label="What the dock holds">
-              <li>Your apps</li><li>Agents</li><li>Allow and Deny</li><li>Plan usage</li><li>Music</li><li>Lyrics</li><li>Auto-hide</li>
+              <li><button type="button">Your apps</button></li>
+              <li><button type="button">Agents</button></li>
+              <li><button type="button">Allow and Deny</button></li>
+              <li><button type="button">Plan usage</button></li>
+              <li><button type="button">Music</button></li>
+              <li><button type="button">Lyrics</button></li>
+              <li><button type="button">Auto-hide</button></li>
             </ul>
             <figure class="shot">
               <img data-shot="dock" src="./shots/dock.jpg" loading="lazy" decoding="async"
@@ -245,11 +253,17 @@
               After that, the window shows your day in a dark or light theme.
             </p>
             <ul class="chips" aria-label="Pills that can sit beside Moko">
-              <li>GitHub</li><li>Vercel</li><li>Stripe</li><li>n8n</li><li>Spotify</li><li>Finance</li><li>Calendar</li>
+              <li><button type="button">GitHub</button></li>
+              <li><button type="button">Vercel</button></li>
+              <li><button type="button">Stripe</button></li>
+              <li><button type="button">n8n</button></li>
+              <li><button type="button">Spotify</button></li>
+              <li><button type="button">Finance</button></li>
+              <li><button type="button">Calendar</button></li>
             </ul>
             <figure class="shot">
               <img data-shot="window" src="./shots/window.jpg" loading="lazy" decoding="async"
-                alt="The end of the setup in the Moko window: Moko drawn as a constellation with his eyes open, and the keys worth knowing" />
+                alt="Moko’s setup completion screen with the keyboard shortcuts for chat, approval requests, and microphone mute" />
             </figure>
           </article>
         </section>
@@ -262,10 +276,6 @@
           </article>
         </section>
 
-        <div class="step beat dark" data-scene="midnight" data-mood="sleeping">
-          <p class="card card-small">When the work is done, Moko settles in for the night.</p>
-        </div>
-
         <section class="step try" id="try" data-scene="golden" data-mood="idle" data-away aria-labelledby="try-title">
           <h2 id="try-title">Try the island.</h2>
           <div class="demo" data-state="waiting">
@@ -273,9 +283,8 @@
               <iframe class="demo-frame" title="Moko's island in demo mode" width="900" height="420" loading="lazy" tabindex="-1"></iframe>
               <div class="demo-fallback">
                 <img src="../src-tauri/icons/128x128.png" width="64" height="64" alt="" />
-                <p><b>The live demo is on its way.</b><br />Meanwhile, Moko is one download away.</p>
-                <a class="btn btn-primary" data-os-show="windows other" href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Windows-setup.exe">Download for Windows</a>
-                <a class="btn btn-primary" data-os-show="linux" href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Linux-x86_64.AppImage">Download for Linux</a>
+                <p><b>The live demo is currently unavailable.</b></p>
+                <a class="btn btn-primary" href="./releases.html">Get Moko</a>
               </div>
             </div>
             <div class="demo-actions" role="group" aria-label="Make something happen on the island">
@@ -287,125 +296,12 @@
             </div>
           </div>
           <p class="demo-caption">
-            This is the real island, running in your browser in demo mode. Pick a moment, answer it, hover the
-            island. The woodland follows his mood. No agent is connected and nothing
-            is sent anywhere.
+            Pick a moment and see how Moko reacts. The island uses sample data right here in your browser.
           </p>
         </section>
       </div>
 
       <div class="ground">
-
-        <section class="block" id="open-source" aria-labelledby="os-title">
-          <div class="block-head">
-            <p class="eyebrow">Open source</p>
-            <h2 id="os-title">Free, open, and yours to change.</h2>
-          </div>
-          <div class="cols">
-            <div class="panel">
-              <h3>MIT licensed</h3>
-              <p>
-                Read the code, fork it, make it yours. Moko is built in the open with Tauri, Rust and TypeScript, and
-                its sounds are synthesized locally.
-              </p>
-              <a class="link" href="https://github.com/Akgithub2028/moko">github.com/Akgithub2028/moko</a>
-            </div>
-            <div class="panel">
-              <h3>Maintainer</h3>
-              <p>Moko is maintained by <a href="https://github.com/Akgithub2028">Akgithub2028</a>.</p>
-            </div>
-            <div class="panel">
-              <h3>Come and help</h3>
-              <p>
-                Found a bug, or have an idea? <a href="https://github.com/Akgithub2028/moko/issues">Open an issue</a>.
-                Pull requests are welcome: <code>CLAUDE.md</code> in the repository is a quick map of the code, for
-                people and coding agents alike.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section class="block" id="install" aria-labelledby="install-title">
-          <div class="block-head">
-            <p class="eyebrow">Install</p>
-            <h2 id="install-title">Three steps, then he's at the top of your screen.</h2>
-          </div>
-          <ol class="steps" data-os-show="windows other">
-            <li>
-              <h3>Download</h3>
-              <p>Get the installer, <code>Moko-Windows-setup.exe</code>, from the latest release. Windows 10 and 11.</p>
-              <a class="btn btn-primary btn-small" href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Windows-setup.exe">Download the installer</a>
-              <a class="link" href="https://github.com/Akgithub2028/moko/releases/latest">Every download, and what's new</a>
-            </li>
-            <li>
-              <h3>Run it anyway</h3>
-              <p>
-                The installer isn't code-signed yet, so Windows SmartScreen may stop it. Click
-                <b>More info</b>, then <b>Run anyway</b>.
-              </p>
-              <div class="smartscreen" aria-hidden="true">
-                <span class="ss-title">Windows protected your PC</span>
-                <span class="ss-link">More info</span>
-                <span class="ss-button">Run anyway</span>
-              </div>
-            </li>
-            <li>
-              <h3>Answer a few questions</h3>
-              <p>
-                Moko appears at the top of your screen and his window opens on a short setup. Pick what you code
-                with and Moko installs its hooks: you see the exact change, and a dated backup is kept, before
-                anything is written.
-              </p>
-            </li>
-          </ol>
-          <ol class="steps" data-os-show="linux">
-            <li>
-              <h3>Download</h3>
-              <p>
-                The AppImage runs on any distribution. Prefer a package? The <code>.deb</code> for Debian and Ubuntu
-                22.04+, the <code>.rpm</code> for Fedora.
-              </p>
-              <a class="btn btn-primary btn-small" href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Linux-x86_64.AppImage">Download the AppImage</a>
-              <p class="pkgs"><a href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Linux-amd64.deb">.deb</a> · <a href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Linux-x86_64.rpm">.rpm</a> · <a href="https://github.com/Akgithub2028/moko/releases/latest">every download</a></p>
-            </li>
-            <li>
-              <h3>Install it</h3>
-              <p>One line, for the one you took. X11 and Wayland both work.</p>
-              <pre><code>sudo apt install ./Moko-Linux-amd64.deb
-sudo dnf install ./Moko-Linux-x86_64.rpm
-chmod +x Moko-Linux-x86_64.AppImage</code></pre>
-            </li>
-            <li>
-              <h3>Answer a few questions</h3>
-              <p>
-                Moko appears at the top of your screen and his window opens on a short setup. Pick what you code
-                with and Moko installs its hooks: you see the exact change, and a dated backup is kept, before
-                anything is written.
-              </p>
-            </li>
-          </ol>
-          <div class="linux" data-os-show="linux">
-            <div>
-              <h3>On Windows</h3>
-              <p>
-                Windows 10 and 11: the installer, <code>Moko-Windows-setup.exe</code>. It isn't code-signed yet: if
-                SmartScreen stops it, click <b>More info</b>, then <b>Run anyway</b>.
-              </p>
-            </div>
-            <a class="link" href="https://github.com/Akgithub2028/moko/releases/latest/download/Moko-Windows-setup.exe">Download the Windows installer</a>
-          </div>
-          <div class="linux" data-os-show="windows other">
-            <div>
-              <h3>On Linux</h3>
-              <p>
-                X11 and Wayland. The latest release has the <code>.deb</code> for Debian and Ubuntu 22.04+, the
-                <code>.rpm</code> for Fedora and an AppImage for everything else. The same setup opens the first time.
-              </p>
-            </div>
-            <pre><code>sudo apt install ./Moko-Linux-amd64.deb</code></pre>
-            <a class="link" href="https://github.com/Akgithub2028/moko/releases/latest">Linux downloads</a>
-          </div>
-        </section>
 
         <section class="block" id="privacy" aria-labelledby="privacy-title">
           <div class="block-head">
@@ -446,37 +342,40 @@ chmod +x Moko-Linux-x86_64.AppImage</code></pre>
           </ul>
         </section>
 
-        <section class="block star" id="star" aria-labelledby="star-title">
-          <div class="star-moko" aria-hidden="true"></div>
-          <h2 id="star-title">Give Moko a star.</h2>
-          <p>
-            If he makes your days a little lighter, a star on GitHub helps other people find him. It's
-            also a way to thank the project’s contributors.
-          </p>
-          <div class="star-cta">
-            <a class="btn btn-primary" href="https://github.com/Akgithub2028/moko"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="currentColor"/></svg> Star on GitHub</a>
-            <a class="btn btn-ghost" href="https://github.com/Akgithub2028/moko/issues">Ideas? Tell us</a>
-          </div>
-        </section>
+        <div class="nightfall">
+          <section class="block support" id="support" aria-labelledby="support-title">
+            <h2 id="support-title">Buy me a coffee</h2>
+            <p>If Moko makes your workday a little brighter, a coffee helps me keep building him.</p>
+            <a class="btn coffee" href="https://stripe.com/" aria-describedby="support-note">
+              <svg class="coffee-cup" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path class="coffee-steam" d="M11 10c-3-3 2-4 0-7"/>
+                <path class="coffee-steam" d="M17 10c-3-3 2-4 0-7"/>
+                <path d="M6 14h15v7a5 5 0 0 1-5 5h-5a5 5 0 0 1-5-5zM21 15h3a3.5 3.5 0 0 1 0 7h-3M4 29h20"/>
+              </svg>
+              Buy me a coffee
+            </a>
+            <p id="support-note">Opens Stripe’s website. Moko’s support checkout isn’t set up yet.</p>
+          </section>
 
-        <footer class="foot">
-          <div class="foot-brand">
-            <canvas class="foot-moko" width="100" height="100" aria-hidden="true"></canvas>
-            <div>
-              <p class="foot-name">Moko</p>
-              <p>A little orange mushroom at the top of your screen.</p>
+          <footer class="foot">
+            <div class="foot-brand">
+              <button type="button" class="foot-moko" aria-label="Wake Moko">
+                <canvas width="100" height="100" aria-hidden="true"></canvas>
+              </button>
+              <div>
+                <p class="foot-name">Moko</p>
+                <p>A little orange mushroom at the top of your screen.</p>
+              </div>
             </div>
-          </div>
-          <nav class="foot-links" aria-label="Links">
-            <a href="https://github.com/Akgithub2028/moko">GitHub</a>
-            <a href="https://github.com/Akgithub2028/moko/releases/latest">Releases</a>
-            <a href="https://github.com/Akgithub2028/moko/issues">Issues</a>
-            <a href="https://github.com/Akgithub2028/moko/blob/main/LICENSE">MIT License</a>
-          </nav>
-          <p class="foot-note">
-            Maintained by <a href="https://github.com/Akgithub2028">Akgithub2028</a>. This page uses no cookies or analytics.
-          </p>
-        </footer>
+            <nav class="foot-links" aria-label="Footer">
+              <a href="#try">Try it</a>
+              <a href="./releases.html">Downloads</a>
+              <a href="#privacy">Privacy</a>
+              <a href="#support">Support</a>
+            </nav>
+            <p class="foot-note">This page uses no cookies or analytics.</p>
+          </footer>
+        </div>
       </div>
     </main>
   </body>

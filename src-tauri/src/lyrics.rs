@@ -13,7 +13,7 @@ use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
-const USER_AGENT: &str = concat!("Moko/", env!("CARGO_PKG_VERSION"), " (+https://github.com/Akgithub2028/moko)");
+const USER_AGENT: &str = concat!("Moko/", env!("CARGO_PKG_VERSION"));
 const KEPT: usize = 200;
 
 #[derive(Serialize, Clone, Debug, Default, PartialEq)]

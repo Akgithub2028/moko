@@ -5839,16 +5839,16 @@
    "ru": "Проверять обновления автоматически",
    "id": "Periksa pembaruan secara otomatis"
   },
-  "Once a day, Moko asks its latest release on GitHub whether a newer version is out. Nothing else is sent, and nothing installs without your click.": {
-   "zh-Hans": "Moko 每天一次向其在 GitHub 上的最新发布询问是否有新版本。不会发送其他任何内容，未经你点按也不会安装任何东西。",
-   "hi": "दिन में एक बार, Moko GitHub पर अपनी नवीनतम रिलीज़ से पूछता है कि कोई नया संस्करण आया है या नहीं। और कुछ नहीं भेजा जाता, और आपके क्लिक के बिना कुछ भी इंस्टॉल नहीं होता।",
-   "es": "Una vez al día, Moko consulta su última versión en GitHub para saber si hay una más nueva. No se envía nada más y nada se instala sin tu clic.",
-   "ar": "مرة واحدة يوميًا، يسأل Moko أحدث إصدار له على GitHub عمّا إذا كان هناك إصدار أحدث. لا يُرسَل أي شيء آخر، ولا يُثبَّت شيء دون نقرتك.",
-   "fr": "Une fois par jour, Moko demande à sa dernière version sur GitHub si une version plus récente est sortie. Rien d'autre n'est envoyé, et rien ne s'installe sans votre clic.",
-   "bn": "দিনে একবার, Moko GitHub-এ তার সর্বশেষ রিলিজকে জিজ্ঞেস করে নতুন সংস্করণ এসেছে কি না। আর কিছু পাঠানো হয় না, এবং আপনার ক্লিক ছাড়া কিছুই ইনস্টল হয় না।",
-   "pt-BR": "Uma vez por dia, o Moko consulta sua versão mais recente no GitHub para saber se saiu uma mais nova. Nada mais é enviado, e nada é instalado sem o seu clique.",
-   "ru": "Раз в день Moko спрашивает свой последний релиз на GitHub, не вышла ли новая версия. Больше ничего не отправляется, и ничего не устанавливается без вашего щелчка.",
-   "id": "Sekali sehari, Moko menanyakan rilis terbarunya di GitHub apakah ada versi yang lebih baru. Tidak ada hal lain yang dikirim, dan tidak ada yang terpasang tanpa klik Anda."
+  "Once a day, Moko asks its update server whether a newer version is out. Nothing else is sent, and nothing installs without your click.": {
+   "zh-Hans": "Moko 每天一次向更新服务器询问是否有新版本。不会发送其他任何内容，未经你点按也不会安装任何东西。",
+   "hi": "दिन में एक बार, Moko अपने अपडेट सर्वर से पूछता है कि कोई नया संस्करण आया है या नहीं। और कुछ नहीं भेजा जाता, और आपके क्लिक के बिना कुछ भी इंस्टॉल नहीं होता।",
+   "es": "Una vez al día, Moko consulta su servidor de actualizaciones para saber si hay una más nueva. No se envía nada más y nada se instala sin tu clic.",
+   "ar": "مرة واحدة يوميًا، يسأل Moko خادم التحديثات الخاص به عمّا إذا كان هناك إصدار أحدث. لا يُرسَل أي شيء آخر، ولا يُثبَّت شيء دون نقرتك.",
+   "fr": "Une fois par jour, Moko demande à son serveur de mises à jour si une version plus récente est sortie. Rien d'autre n'est envoyé, et rien ne s'installe sans votre clic.",
+   "bn": "দিনে একবার, Moko তার আপডেট সার্ভারকে জিজ্ঞেস করে নতুন সংস্করণ এসেছে কি না। আর কিছু পাঠানো হয় না, এবং আপনার ক্লিক ছাড়া কিছুই ইনস্টল হয় না।",
+   "pt-BR": "Uma vez por dia, o Moko consulta seu servidor de atualizações para saber se saiu uma mais nova. Nada mais é enviado, e nada é instalado sem o seu clique.",
+   "ru": "Раз в день Moko спрашивает свой сервер обновлений, не вышла ли новая версия. Больше ничего не отправляется, и ничего не устанавливается без вашего щелчка.",
+   "id": "Sekali sehari, Moko menanyakan server pembaruannya apakah ada versi yang lebih baru. Tidak ada hal lain yang dikirim, dan tidak ada yang terpasang tanpa klik Anda."
   },
   "Moko {version} is out": {
    "zh-Hans": "Moko {version} 已发布",

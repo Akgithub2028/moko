@@ -48,7 +48,7 @@
       "icons/128x128@2x.png",
       "icons/icon.ico"
     ],
-    "resources": { "../target/release/moko-hook.exe": "moko-hook.exe" },
+    "resources": { "../target/release/moko-hook.exe": "moko-hook.exe", "../LICENSE": "LICENSE" },
     "copyright": "© 2026 Akgithub2028",
     "category": "DeveloperTool",
     "shortDescription": "An orange mushroom that watches your AI coding agents",
@@ -64,7 +64,7 @@
   "plugins": {
     "updater": {
       "pubkey": "",
-      "endpoints": ["https://github.com/Akgithub2028/moko/releases/latest/download/latest.json"],
+      "endpoints": [],
       "windows": { "installMode": "passive" }
     }
   }

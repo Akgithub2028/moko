@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { latestJson } from "../scripts/latest-json.mjs";
+import { downloadBase, latestDownloadBase } from "../scripts/download-base.mjs";
 import { updateLine } from "../src/settings/updates.ts";
 import { setLanguage } from "../src/i18n/i18n.ts";
 
@@ -14,7 +15,7 @@ setLanguage("en");
 test("latest.json: each signed package under the keys that pick it, nothing unsigned", () => {
   const json = latestJson({
     version: "0.2.7",
-    repo: "Akgithub2028/moko",
+    base: "https://github.com/example/moko-releases/releases",
     notes: "What changed",
     date: "2026-10-21T10:00:00.000Z",
     sigs: {
@@ -24,7 +25,7 @@ test("latest.json: each signed package under the keys that pick it, nothing unsi
   });
   assert.equal(json.version, "0.2.7");
   assert.equal(json.pub_date, "2026-10-21T10:00:00.000Z");
-  const exe = "https://github.com/Akgithub2028/moko/releases/download/v0.2.7/Moko-Windows-0.2.7-setup.exe";
+  const exe = "https://github.com/example/moko-releases/releases/download/v0.2.7/Moko-Windows-0.2.7-setup.exe";
   assert.deepEqual(json.platforms["windows-x86_64"], { signature: "dW50cnVzdGVkIGNvbW1lbnQ=", url: exe });
   assert.deepEqual(json.platforms["windows-x86_64-nsis"], json.platforms["windows-x86_64"]);
   assert.equal(json.platforms["linux-x86_64-appimage"].url.endsWith("/v0.2.7/Moko-Linux-0.2.7-x86_64.AppImage"), true);
@@ -44,4 +45,22 @@ test("Settings says where the updates stand", () => {
   assert.equal(updateLine(status({ busy: true, progress: 0.426 })), "Downloading… 43%");
   assert.equal(updateLine(status({ error: "network down" })), "Something went wrong: network down");
   assert.match(updateLine(status({ ready: false })), /can't update itself/);
+});
+
+test("latest.json rejects a GitHub URL outside Releases", () => {
+  assert.throws(() => latestJson({
+    version: "0.2.7", base: "https://github.com/example/private", sigs: {},
+  }), /separate public moko-releases repository/);
+});
+
+test("downloads and updates use the dedicated GitHub repository's direct release assets", () => {
+  const base = "https://github.com/example/moko-releases/releases/";
+  assert.equal(latestDownloadBase(downloadBase(base)).href, base + "latest/download/");
+  const json = latestJson({
+    version: "0.2.7",
+    base,
+    sigs: { "Moko-Windows-0.2.7-setup.exe.sig": "signed" },
+  });
+  assert.equal(json.platforms["windows-x86_64"].url,
+    "https://github.com/example/moko-releases/releases/download/v0.2.7/Moko-Windows-0.2.7-setup.exe");
 });

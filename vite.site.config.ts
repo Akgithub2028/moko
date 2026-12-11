@@ -11,11 +11,34 @@
 import { defineConfig, type Plugin } from "vite";
 import { copyFileSync, createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
+import { downloadBase, versionDownloadBase } from "./scripts/download-base.mjs";
 
 const OUT = resolve(__dirname, "site-dist");
 const PAGE = resolve(__dirname, "site/index.html");
+const RELEASES = resolve(__dirname, "site/releases.html");
 const DEMO = resolve(__dirname, "demo.html");
 const SOUNDS = resolve(__dirname, "sounds");
+
+function releaseLinks(): Plugin {
+  const { version } = JSON.parse(readFileSync(resolve(__dirname, "src-tauri/tauri.conf.json"), "utf8"));
+  const publicBase = downloadBase();
+  const local = !process.env.VERCEL && process.env.MOKO_SITE_LOCAL_DOWNLOADS === "1";
+  const base = publicBase ? versionDownloadBase(publicBase, version).href : local ? "./downloads/" : undefined;
+
+  return {
+    name: "moko-release-links",
+    transformIndexHtml(html, { filename }) {
+      if (filename !== RELEASES) return;
+      html = html.replace("%MOKO_RELEASE_VERSION%", version);
+      if (!base) return html;
+      return html
+        .replace(/data-release-downloads hidden/, "data-release-downloads")
+        .replace(/data-release-status>/, "data-release-status hidden>")
+        .replace(/data-package="([\w.-]+)"/g, (_, file: string) =>
+          `href="${base}${file.replace("VERSION", version)}"${local ? " download" : ""}`);
+    },
+  };
+}
 
 /**
  * Moko's sounds, fetched as sounds/<name>.wav next to the page: served in dev
@@ -45,24 +68,32 @@ function siteSounds(): Plugin {
 }
 
 /**
- * The page is site/index.html, built from the repository root so that
- * demo.html and the sources it imports resolve exactly as in the app. Vite
- * writes it to site-dist/site/index.html. Move it to the publish directory's
- * root and remove one "../" from its relative links.
+ * The site builds from the repository root so demo.html and its imports
+ * resolve as in the app. Move the website pages up from site-dist/site/
+ * to the publish root and keep their relative asset links correct.
  */
-function pageAtRoot(): Plugin {
+function pagesAtRoot(): Plugin {
   return {
     name: "moko-site-page-at-root",
     apply: "build",
     closeBundle() {
-      const nested = resolve(OUT, "site/index.html");
-      if (!existsSync(nested)) return;
-      let html = readFileSync(nested, "utf8").replace(/(\s(?:src|href|content)=["'])\.\.\//g, "$1./");
       const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-      if (productionHost && /^[a-z0-9.-]+$/i.test(productionHost)) {
-        html = html.replaceAll("https://akgithub2028.github.io/moko/", `https://${productionHost}/`);
+      for (const page of ["index.html", "releases.html"]) {
+        const nested = resolve(OUT, "site", page);
+        if (!existsSync(nested)) continue;
+        let html = readFileSync(nested, "utf8").replace(/(\s(?:src|href|content)=["'])\.\.\//g, "$1./");
+        if (page === "index.html" && productionHost && /^[a-z0-9.-]+$/i.test(productionHost)) {
+          const url = `https://${productionHost}/`;
+          html = html.replace("</head>", [
+            `  <link rel="canonical" href="${url}" />`,
+            `  <meta property="og:url" content="${url}" />`,
+            `  <meta property="og:image" content="${url}og.jpg" />`,
+            `  <meta name="twitter:image" content="${url}og.jpg" />`,
+            "</head>",
+          ].join("\n  "));
+        }
+        writeFileSync(resolve(OUT, page), html);
       }
-      writeFileSync(resolve(OUT, "index.html"), html);
       rmSync(resolve(OUT, "site"), { recursive: true, force: true });
     },
   };
@@ -91,7 +122,7 @@ export default defineConfig({
   publicDir: resolve(__dirname, "site/public"),
   // A missing page is a 404 (the "Try it" frame checks for demo.html), not index.html.
   appType: "mpa",
-  plugins: [pageAtRoot(), devLanding(), siteSounds()],
+  plugins: [releaseLinks(), pagesAtRoot(), devLanding(), siteSounds()],
   clearScreen: false,
   server: {
     port: 5180,
@@ -111,6 +142,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         site: PAGE,
+        releases: RELEASES,
         ...(existsSync(DEMO) ? { demo: DEMO } : {}),
       },
     },

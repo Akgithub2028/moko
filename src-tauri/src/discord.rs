@@ -36,7 +36,13 @@ pub const TOKEN_KEY: &str = "discord-bot-token";
 
 const API: &str = "https://discord.com/api/v10";
 /// As Discord asks of a bot: its name, where it comes from, its version.
-const USER_AGENT: &str = concat!("DiscordBot (https://github.com/Akgithub2028/moko, ", env!("CARGO_PKG_VERSION"), ")");
+fn user_agent() -> String {
+    let version = env!("CARGO_PKG_VERSION");
+    match option_env!("VITE_MOKO_DOWNLOAD_URL").filter(|url| !url.is_empty()) {
+        Some(url) => format!("DiscordBot ({url}, {version})"),
+        None => format!("Moko/{version}"),
+    }
+}
 const TIMEOUT: Duration = Duration::from_secs(15);
 const MAX_ANSWER: usize = 256 * 1024;
 /// A message is 2000 characters at most there.
@@ -134,7 +140,7 @@ fn fault(status: u16, body: &Value) -> Fault {
 }
 
 fn client() -> Option<reqwest::Client> {
-    reqwest::Client::builder().user_agent(USER_AGENT).connect_timeout(Duration::from_secs(10)).timeout(TIMEOUT).build().ok()
+    reqwest::Client::builder().user_agent(user_agent()).connect_timeout(Duration::from_secs(10)).timeout(TIMEOUT).build().ok()
 }
 
 async fn call(client: &reqwest::Client, token: &str, post: bool, path: &str, body: Option<Value>) -> Result<Value, Fault> {
@@ -283,7 +289,7 @@ pub async fn deliver(user: &str, posts: &[Post<'_>]) -> Result<Value, String> {
     let user = user_id(user).ok_or("no Discord user ID in Speak up")?.to_string();
     let token = tauri::async_runtime::spawn_blocking(token).await.ok().flatten().ok_or("no bot token in the keychain")?;
     let client = reqwest::Client::builder()
-        .user_agent(USER_AGENT)
+        .user_agent(user_agent())
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(120))
         .build()
@@ -601,6 +607,6 @@ mod tests {
         assert!(cue.ends_with("where do things stand?"));
         assert!(cue.contains("Discord") && cue.contains("can't be started"));
         // The bot says who it is, as Discord asks.
-        assert!(USER_AGENT.starts_with("DiscordBot ("));
+        assert!(user_agent().contains(env!("CARGO_PKG_VERSION")));
     }
 }

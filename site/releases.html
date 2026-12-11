@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff8eb" />
+    <meta name="description" content="Get Moko for Windows and Linux." />
+    <title>Download Moko · Windows and Linux</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="../src-tauri/icons/32x32.png" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./releases.ts"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="./">
+        <img width="28" height="28" src="../src-tauri/icons/32x32.png" alt="" />
+        <span>Moko</span>
+      </a>
+      <nav aria-label="Sections">
+        <a class="nav-link" href="./#features">Features</a>
+        <a class="nav-link" href="./#try">Try it</a>
+      </nav>
+    </header>
+
+    <main class="releases-page">
+      <section class="releases-card" aria-labelledby="releases-title">
+        <a class="releases-close" href="./" aria-label="Close downloads and return to Moko" title="Back to Moko">
+          <span aria-hidden="true">×</span>
+        </a>
+        <img class="releases-moko" src="../moko-assets/states/svg/idle.svg" width="128" height="128" alt="" />
+        <h1 id="releases-title">Download Moko</h1>
+        <div data-release-status>
+          <p>Windows and Linux downloads will appear here when the release is public.</p>
+          <a class="btn btn-primary" href="./#try">Try Moko in your browser</a>
+        </div>
+        <div data-release-downloads hidden>
+          <p>Version %MOKO_RELEASE_VERSION% · 64-bit</p>
+          <div class="download-platforms">
+            <section class="download-platform" aria-labelledby="download-windows">
+              <h2 id="download-windows">Windows</h2>
+              <p>Windows 10 and 11</p>
+              <a class="btn btn-primary" data-package="Moko-Windows-VERSION-setup.exe">Download .exe</a>
+              <a class="download-link" data-package="Moko-Windows-VERSION.msi">MSI installer</a>
+            </section>
+            <section class="download-platform" aria-labelledby="download-linux">
+              <h2 id="download-linux">Linux</h2>
+              <a class="btn btn-primary" data-package="Moko-Linux-VERSION-x86_64.AppImage">Download AppImage</a>
+              <a class="download-link" data-package="Moko-Linux-VERSION-amd64.deb">.deb for Debian and Ubuntu</a>
+              <a class="download-link" data-package="Moko-Linux-VERSION-x86_64.rpm">.rpm for Fedora</a>
+            </section>
+          </div>
+          <a class="download-link download-checksums" data-package="SHA256SUMS-vVERSION">SHA-256 checksums</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

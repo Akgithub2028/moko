@@ -8,6 +8,9 @@ import { DEFAULT_SETTINGS, type AskedQuestion, type IntegrationInfo, type Settin
 import { FINANCE_ID, localDate, type FinanceEntry, type FinancePoll, type FinanceSummary, type NewExpense } from "../core/finance";
 import type { ContributionDay, GitHubActivity, GitHubPR, GitHubRepoCI } from "../core/github";
 import type { CodexPlanUsage, PlanUsage } from "../core/plan";
+import { DEMO_CWD } from "./fixtures";
+
+export { DEMO_CWD, DEMO_PROJECT, EDIT_CLIENT, TEST_COMMAND } from "./fixtures";
 
 // ── Who and where ─────────────────────────────────────────────────────────────
 
@@ -16,8 +19,6 @@ export const CODEX_ID = "agent_codex";
 export const GITHUB_ID = "integration_github";
 export { FINANCE_ID };
 
-export const DEMO_PROJECT = "moko-demo";
-export const DEMO_CWD = `/projects/${DEMO_PROJECT}`;
 export const CODEX_CWD = "/projects/moko-demo-api";
 export const CLAUDE_SESSION = "demo-session-claude";
 export const CODEX_SESSION = "demo-session-codex";
@@ -89,31 +90,6 @@ export const READ_CLIENT = { file_path: `${DEMO_CWD}/src/upload/client.ts` };
 
 export const SEARCH_UPLOADS = { pattern: "upload(", path: `${DEMO_CWD}/src` };
 
-export const EDIT_CLIENT = {
-  file_path: `${DEMO_CWD}/src/upload/client.ts`,
-  old_string: [
-    "export async function upload(file: Blob, url: string) {",
-    "  const res = await fetch(url, { method: \"PUT\", body: file });",
-    "  if (!res.ok) throw new Error(`Upload failed: ${res.status}`);",
-    "  return res;",
-    "}",
-  ].join("\n"),
-  new_string: [
-    "const MAX_RETRIES = 3;",
-    "",
-    "export async function upload(file: Blob, url: string) {",
-    "  for (let attempt = 0; ; attempt++) {",
-    "    const res = await fetch(url, { method: \"PUT\", body: file });",
-    "    if (res.ok) return res;",
-    "    if (attempt >= MAX_RETRIES || res.status < 500) {",
-    "      throw new Error(`Upload failed: ${res.status}`);",
-    "    }",
-    "    await sleep(250 * 2 ** attempt);",
-    "  }",
-    "}",
-  ].join("\n"),
-};
-
 export const WRITE_TEST = {
   file_path: `${DEMO_CWD}/tests/retry.test.ts`,
   content: [
@@ -135,8 +111,6 @@ export const WRITE_TEST = {
     "",
   ].join("\n"),
 };
-
-export const TEST_COMMAND = { command: "npm test", description: "Run the test suite" };
 
 export const QUESTION: AskedQuestion = {
   question: "How should a failed upload be retried?",

@@ -22,12 +22,18 @@ interface Layer {
   loop?: HTMLImageElement;
 }
 
+function posterReady(layer: Layer) {
+  return layer.poster.complete && layer.poster.naturalWidth > 0;
+}
+
 export class ForestStage {
   private readonly layers = new Map<ForestScene, Layer>();
+  private lastVisible: Layer;
 
   constructor(private readonly root: HTMLElement) {
     const el = root.querySelector<HTMLElement>('[data-forest="forest"]')!;
-    this.layers.set("forest", { el, poster: el.querySelector("img")! });
+    this.lastVisible = { el, poster: el.querySelector("img")! };
+    this.layers.set("forest", this.lastVisible);
   }
 
   private layer(scene: ForestScene): Layer {
@@ -47,9 +53,13 @@ export class ForestStage {
   }
 
   draw(view: StageView, animate: boolean) {
-    const base = this.layer(view.a);
-    const top = view.b === view.a || view.k <= .002 ? null : this.layer(view.b);
-    const topReady = !!top && top.poster.complete && top.poster.naturalWidth > 0;
+    const requested = this.layer(view.a);
+    const next = view.b === view.a ? null : this.layer(view.b);
+    // Fast scrolling can make a scene the base before its poster has loaded.
+    const base = posterReady(requested) ? requested : this.lastVisible;
+    const top = next && next !== base && view.k > .002 ? next : null;
+    const topReady = !!top && posterReady(top);
+    this.lastVisible = topReady && view.k >= .5 ? top : base;
     for (const [scene, layer] of this.layers) {
       const visible = layer === base || layer === top;
       if (visible) {

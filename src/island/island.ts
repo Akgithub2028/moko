@@ -159,7 +159,7 @@ export class Island {
   private uploadTens = 0;
   private uploadDone = false;
 
-  constructor(root: HTMLElement) {
+  constructor(root: HTMLElement, private readonly fitViewport = false) {
     this.root = root;
     this.desktop = new DesktopLink({
       reveal: () => this.reveal(),
@@ -767,6 +767,13 @@ export class Island {
     if (State.mode === "expanded" && State.view === "notifications") h = this.inboxH;
     if (State.mode === "expanded" && State.view === "tools" && TALL_TOOLS.includes(Tools.tab)) h = TALL_TOOL_H;
     if (State.mode === "expanded" && State.view === "agents") h = sessionsHeight();
+    if (this.fitViewport) {
+      w = Math.min(w, Math.max(1, window.innerWidth - 24));
+      if (window.innerWidth < EXPANDED_W + 24 && State.mode === "expanded") {
+        if (State.view === "approval") h = Math.max(h, 200);
+        if (State.view === "question") h = Math.max(h, 270);
+      }
+    }
     if (this.sky) {
       // A pill at rest, rounder corners open, and a dot before it is gone.
       if (State.mode === "hidden") return { w: SKY_DOT, h: SKY_DOT, r: SKY_DOT / 2 };
@@ -919,6 +926,7 @@ export class Island {
   // ── Input ───────────────────────────────────────────────────────────────────
 
   private wireInput() {
+    if (this.fitViewport) window.addEventListener("resize", () => this.animateGeometry(false));
     // The wake strip is the only thing the OS can hit while the island is hidden.
     this.wakeStrip.addEventListener("mouseenter", () => {
       Sound.resume();

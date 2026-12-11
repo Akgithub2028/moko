@@ -1,6 +1,5 @@
-// The woodland ambience follows the scene in Web Audio, with soft filtered
-// wind, a quiet chord, and occasional chimes. Moko's own sounds (core/sound, and the demo's) play on top of it.
-// Off until the visitor turns it on; suspended while the tab is hidden.
+// Field-recorded woodland air and a quiet chord follow the woodland scenes.
+// Moko's sounds play on top. The ambience suspends while the tab is hidden.
 
 export type AmbientScene = "clear" | "golden" | "cloudy" | "sunset" | "night" | "space" | "storm";
 
@@ -15,19 +14,21 @@ interface Mood {
   /** The chimes: notes to pick from (MIDI), and the average wait between two (s); none at 0. */
   bells: number[];
   every: number;
+  /** Gain for the forest recording in daylight scenes. */
+  woodland?: number;
   /** Far thunder now and then. */
   thunder?: true;
 }
 
 const MOODS: Record<AmbientScene, Mood> = {
   // D, a lifted major ninth: open daylight.
-  clear: { chord: [50, 57, 64, 66], bright: 1500, wind: 0.5, windHz: 700, bells: [74, 76, 78, 81, 83], every: 9 },
+  clear: { chord: [50, 57, 64, 66], bright: 1500, wind: 0.5, windHz: 700, bells: [74, 76, 78, 81, 83], every: 9, woodland: 0.12 },
   // G major seventh: warm, waiting.
-  golden: { chord: [43, 50, 59, 66], bright: 1250, wind: 0.45, windHz: 620, bells: [79, 81, 83, 86, 88], every: 8 },
+  golden: { chord: [43, 50, 59, 66], bright: 1250, wind: 0.45, windHz: 620, bells: [79, 81, 83, 86, 88], every: 8, woodland: 0.075 },
   // A, suspended: grey and soft.
   cloudy: { chord: [45, 52, 59, 64], bright: 850, wind: 0.85, windHz: 460, bells: [81, 83, 88], every: 15 },
   // E minor ninth: the day letting go.
-  sunset: { chord: [52, 59, 62, 66], bright: 1050, wind: 0.4, windHz: 540, bells: [76, 79, 81, 83, 86], every: 10 },
+  sunset: { chord: [52, 59, 62, 66], bright: 1050, wind: 0.4, windHz: 540, bells: [76, 79, 81, 83, 86], every: 10, woodland: 0.05 },
   // F major seventh, low: night air, stars twinkling high up.
   night: { chord: [41, 48, 52, 57], bright: 680, wind: 0.32, windHz: 380, bells: [81, 84, 88, 89, 91], every: 7 },
   // C lydian: weightless.
@@ -44,6 +45,9 @@ const LEVEL = 1;
 const FADE_S = 2.2;
 /** How long a glide into a new scene takes (time constant, s). */
 const GLIDE_S = 1.4;
+// ZHRØ, “Silent forest” (CC0), filtered and crossfaded into a loop.
+// https://freesound.org/people/ZHR%C3%98/sounds/753418/
+const WOODLAND_URL = new URL("./audio/silent-forest.mp3", import.meta.url).href;
 
 export class Ambient {
   private ctx: AudioContext | null = null;
@@ -52,6 +56,8 @@ export class Ambient {
   private wet: GainNode | null = null;
   private voices: OscillatorNode[][] = [];
   private padFilter: BiquadFilterNode | null = null;
+  private padGain: GainNode | null = null;
+  private woodlandGain: GainNode | null = null;
   private windGain: GainNode | null = null;
   private windFilter: BiquadFilterNode | null = null;
   private noise: AudioBuffer | null = null;
@@ -64,7 +70,7 @@ export class Ambient {
     return this.on;
   }
 
-  /** Call from a click: browsers only let sound start from one. */
+  /** Try playback now, then retry from a gesture if autoplay is blocked. */
   start() {
     if (this.on) return;
     this.on = true;
@@ -72,7 +78,7 @@ export class Ambient {
     const ctx = this.ctx!;
     if (this.suspendTimer != null) window.clearTimeout(this.suspendTimer);
     this.suspendTimer = null;
-    void ctx.resume();
+    this.resume();
     const g = this.master!.gain;
     g.cancelScheduledValues(ctx.currentTime);
     g.setValueAtTime(g.value, ctx.currentTime);
@@ -103,7 +109,13 @@ export class Ambient {
   /** The tab hidden: no sound and no work; shown again, it comes back. */
   pause(hidden: boolean) {
     if (!this.ctx || !this.on) return;
-    void (hidden ? this.ctx.suspend() : this.ctx.resume());
+    if (hidden) void this.ctx.suspend();
+    else this.resume();
+  }
+
+  resume() {
+    if (!this.on || !this.ctx || document.hidden || this.ctx.state === "running") return;
+    void this.ctx.resume().catch(() => {});
   }
 
   setScene(scene: AmbientScene) {
@@ -135,6 +147,7 @@ export class Ambient {
     this.padFilter.type = "lowpass";
     this.padFilter.Q.value = 0.4;
     const pad = ctx.createGain();
+    this.padGain = pad;
     pad.gain.value = 0.03;
     this.padFilter.connect(pad);
     pad.connect(this.dry);
@@ -178,8 +191,28 @@ export class Ambient {
     this.windGain.connect(this.dry);
     this.windGain.connect(this.wet);
     air.start();
+    void this.loadWoodland(ctx);
 
     document.addEventListener("visibilitychange", () => this.pause(document.hidden));
+  }
+
+  private async loadWoodland(ctx: AudioContext) {
+    try {
+      const res = await fetch(WOODLAND_URL);
+      if (!res.ok) return;
+      const buffer = await ctx.decodeAudioData(await res.arrayBuffer());
+      const woodland = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      woodland.buffer = buffer;
+      woodland.loop = true;
+      gain.gain.value = 0;
+      woodland.connect(gain).connect(this.dry!);
+      this.woodlandGain = gain;
+      woodland.start();
+      if (this.on) this.apply(false);
+    } catch {
+      // The synthesized ambience still plays if the recording is unavailable.
+    }
   }
 
   /** Glides the chord, its brightness and the air into the current scene's. */
@@ -192,12 +225,18 @@ export class Ambient {
       for (const o of this.voices[i]) o.frequency.setTargetAtTime(hz(note), t, tc);
     });
     this.padFilter!.frequency.setTargetAtTime(m.bright, t, tc * 1.3);
+    this.padGain!.gain.setTargetAtTime(0.03 * this.synthLevel(), t, tc);
+    this.woodlandGain?.gain.setTargetAtTime(m.woodland ?? 0, t, tc);
     this.windFilter!.frequency.setTargetAtTime(m.windHz, t, tc * 1.3);
     this.windGain!.gain.setTargetAtTime(this.windLevel(1), t, tc * 1.3);
   }
 
   private windLevel(gust: number): number {
-    return 0.05 * MOODS[this.scene].wind * gust;
+    return 0.05 * MOODS[this.scene].wind * gust * this.synthLevel();
+  }
+
+  private synthLevel(): number {
+    return this.woodlandGain && MOODS[this.scene].woodland ? 0.4 : 1;
   }
 
   /** The wind rises and falls, never twice the same. */
@@ -222,7 +261,7 @@ export class Ambient {
     const t = ctx.currentTime + 0.02;
     const f = hz(m.bells[Math.floor(Math.random() * m.bells.length)]);
     const night = this.scene === "night" || this.scene === "space";
-    const peak = (night ? 0.022 : 0.03) * rand(0.6, 1);
+    const peak = (night ? 0.022 : 0.03) * rand(0.6, 1) * this.synthLevel();
     const pan = ctx.createStereoPanner();
     pan.pan.value = rand(-0.65, 0.65);
     const out = ctx.createGain();
